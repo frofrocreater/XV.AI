@@ -56,7 +56,7 @@
             transform: translateY(-3px) scale(1.03);
         }
 
-        .feature-card, .testimonial-card {
+        .feature-card, .testimonial-card, .review-item {
             transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
         }
 
@@ -67,7 +67,7 @@
         }
 
         /* Rainbow Logo Styling */
-        .roxie-logo-text {
+        .rixie-logo-text {
             background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff);
             -webkit-background-clip: text;
             background-clip: text;
@@ -112,6 +112,18 @@
         details summary::-webkit-details-marker {
             display:none;
         }
+
+        /* Custom Scrollbar for Reviews */
+        #review-feed::-webkit-scrollbar {
+            width: 6px;
+        }
+        #review-feed::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        #review-feed::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+        }
     </style>
 </head>
 <body class="min-h-screen relative">
@@ -143,7 +155,7 @@
                 <a href="#testimonials" class="hover:text-indigo-400 transition">Community</a>
                 <a href="#faq" class="hover:text-indigo-400 transition">FAQ</a>
             </div>
-            <button onclick="window.open('https://xvai.zapier.app', '_blank')" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-full text-sm font-bold shadow-lg shadow-indigo-500/20 transition-all">Launch XV</button>
+            <a href="https://xvai.zapier.app" target="_blank" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-full text-sm font-bold shadow-lg shadow-indigo-500/20 transition-all">Launch XV</a>
         </div>
     </nav>
 
@@ -161,9 +173,9 @@
                 XV.ai is the universal companion built by <span class="text-white font-semibold italic">DeepTide Labs</span>. Whether you're building games, solving math, or just need a digital best friend.
             </p>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
-                <button onclick="window.open('https://xvai.zapier.app', '_blank')" class="glow-button w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white px-10 py-5 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-3">
-                    Start Chatting <i class="fa-solid fa-bolt-lightning text-sm"></i>
-                </button>
+                <a href="https://xvai.zapier.app" target="_blank" class="glow-button w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white px-10 py-5 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-3">
+                    Try XV Now <i class="fa-solid fa-bolt-lightning text-sm"></i>
+                </a>
                 <div class="text-slate-500 text-sm font-medium flex items-center gap-3 bg-white/5 px-4 py-2 rounded-full border border-white/5">
                     <span class="flex h-2 w-2 rounded-full bg-green-500"></span> 
                     2.4M active users in 2026
@@ -214,61 +226,87 @@
                     <p class="text-slate-300 italic mb-6">"XV helped me code a full 2D platformer in one afternoon. It's basically a lead developer in my pocket."</p>
                     <div class="flex items-center gap-4">
                         <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500"></div>
-                        <div><div class="font-bold text-sm">Alex Chen</div><div class="text-xs text-slate-500">Indie Dev</div></div>
+                        <div><div class="font-bold text-sm text-white">Alex Chen</div><div class="text-xs text-slate-500">Indie Dev</div></div>
                     </div>
                 </div>
                 <div class="testimonial-card glass p-8 rounded-3xl">
                     <p class="text-slate-300 italic mb-6">"Finally an AI that doesn't feel robotic. XV is the friend I talk to when I've had a long day at school."</p>
                     <div class="flex items-center gap-4">
                         <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-orange-500"></div>
-                        <div><div class="font-bold text-sm">Sarah J.</div><div class="text-xs text-slate-500">High School Student</div></div>
+                        <div><div class="font-bold text-sm text-white">Sarah J.</div><div class="text-xs text-slate-500">High School Student</div></div>
                     </div>
                 </div>
                 <div class="testimonial-card glass p-8 rounded-3xl">
                     <p class="text-slate-300 italic mb-6">"I used XV to build a custom study guide for my biology finals. It made complex systems so much easier to visualize."</p>
                     <div class="flex items-center gap-4">
                         <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500"></div>
-                        <div><div class="font-bold text-sm">Leo K.</div><div class="text-xs text-slate-500">Science Major</div></div>
-                    </div>
-                </div>
-                <div class="testimonial-card glass p-8 rounded-3xl">
-                    <p class="text-slate-300 italic mb-6">"DeepTide really nailed the balance between utility and personality. XV is my daily driver for everything."</p>
-                    <div class="flex items-center gap-4">
-                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-500"></div>
-                        <div><div class="font-bold text-sm">Marcus V.</div><div class="text-xs text-slate-500">Product Designer</div></div>
-                    </div>
-                </div>
-                <div class="testimonial-card glass p-8 rounded-3xl">
-                    <p class="text-slate-300 italic mb-6">"As an artist, the coming soon Image Gen features look amazing. For now, XV helps me brainstorm character lore!"</p>
-                    <div class="flex items-center gap-4">
-                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-yellow-500 to-red-500"></div>
-                        <div><div class="font-bold text-sm">Mia Sun</div><div class="text-xs text-slate-500">Concept Artist</div></div>
-                    </div>
-                </div>
-                <div class="testimonial-card glass p-8 rounded-3xl">
-                    <p class="text-slate-300 italic mb-6">"The wave-based DeepTide architecture makes XV so fast. It's like talking to someone in real time without the lag."</p>
-                    <div class="flex items-center gap-4">
-                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-500"></div>
-                        <div><div class="font-bold text-sm">Toby R.</div><div class="text-xs text-slate-500">Early Beta Tester</div></div>
+                        <div><div class="font-bold text-sm text-white">Leo K.</div><div class="text-xs text-slate-500">Science Major</div></div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Rating -->
+    <!-- Enhanced Rating & Review Feed -->
     <section id="rate" class="py-24 px-6 reveal">
-        <div class="max-w-2xl mx-auto glass p-12 rounded-[3rem] text-center border-white/10">
-            <h2 class="text-3xl font-bold mb-4">How are we doing?</h2>
-            <p class="text-slate-400 mb-10">Rate your experience with XV.ai from 1 to 10</p>
-            <div class="flex flex-wrap justify-center gap-3 mb-8">
-                <script>
-                    for(let i=1; i<=10; i++) {
-                        document.write(`<button onclick="handleRating(this, ${i})" class="rating-btn w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center font-bold hover:border-indigo-500 transition-all text-slate-200">${i}</button>`);
-                    }
-                </script>
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <!-- Review Form -->
+            <div class="glass p-10 rounded-[3rem] border-white/10 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-4xl font-extrabold mb-4">Share Your Experience</h2>
+                    <p class="text-slate-400 mb-8">Help the DeepTide community grow by leaving your feedback.</p>
+                    
+                    <div class="mb-8">
+                        <label class="block text-sm font-bold text-indigo-400 mb-4 uppercase tracking-widest">Numerical Rating</label>
+                        <div class="flex flex-wrap gap-2">
+                            <script>
+                                for(let i=1; i<=10; i++) {
+                                    document.write(`<button onclick="selectRating(this, ${i})" class="rating-btn w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center font-bold hover:border-indigo-500 transition-all text-slate-200">${i}</button>`);
+                                }
+                            </script>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <label class="block text-sm font-bold text-indigo-400 mb-4 uppercase tracking-widest">Your Name</label>
+                        <input id="rev-name" type="text" placeholder="e.g. FutureCoder_12" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500 transition-colors text-white">
+                    </div>
+
+                    <div class="mb-8">
+                        <label class="block text-sm font-bold text-indigo-400 mb-4 uppercase tracking-widest">Some Words</label>
+                        <textarea id="rev-text" rows="4" placeholder="Tell us what you think of XV..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500 transition-colors text-white resize-none"></textarea>
+                    </div>
+                </div>
+
+                <button onclick="submitReview()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-500 rounded-2xl font-bold text-lg shadow-xl shadow-indigo-500/20 transition-all flex items-center justify-center gap-3">
+                    Post Review <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
             </div>
-            <div id="rating-message" class="text-sm font-medium text-indigo-400 opacity-0 transition-opacity">Thanks for your feedback!</div>
+
+            <!-- Review Feed -->
+            <div class="flex flex-col">
+                <div class="flex justify-between items-center mb-6 px-4">
+                    <h3 class="text-xl font-bold">Community Feed</h3>
+                    <div class="text-xs text-slate-500 font-mono">LIVE UPDATES • 2026</div>
+                </div>
+                <div id="review-feed" class="flex-1 max-h-[600px] overflow-y-auto space-y-4 pr-4">
+                    <!-- Initial Reviews -->
+                    <div class="glass p-6 rounded-2xl border-white/5">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="font-bold text-white">Sam_Tech</span>
+                            <span class="text-indigo-400 font-black px-2 py-1 bg-indigo-400/10 rounded-lg text-xs">10/10</span>
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed">XV is literally my best friend now. It helped me debug my python homework in like 5 minutes.</p>
+                    </div>
+                    <div class="glass p-6 rounded-2xl border-white/5">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="font-bold text-white">DaisyGamer</span>
+                            <span class="text-indigo-400 font-black px-2 py-1 bg-indigo-400/10 rounded-lg text-xs">9/10</span>
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed">The personality is so cool! Love how Rixie and DeepTide handled the UI. Very clean.</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -297,29 +335,38 @@
                 </details>
                 <details class="glass rounded-2xl group overflow-hidden">
                     <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200">
+                        Does XV.ai help with schoolwork?
+                        <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
+                    </summary>
+                    <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
+                        Absolutely! XV is a great study buddy. It can explain complex math, help with science concepts, and even help you outline your essays (though you should always do your own writing!).
+                    </div>
+                </details>
+                <details class="glass rounded-2xl group overflow-hidden">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200">
+                        Is my data private?
+                        <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
+                    </summary>
+                    <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
+                        DeepTide Labs prioritizes privacy. Your personal conversations are encrypted and we never sell your data to outside companies.
+                    </div>
+                </details>
+                <details class="glass rounded-2xl group overflow-hidden">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200">
                         How do I start using XV?
                         <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
                     </summary>
                     <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
-                        Simply click any of the "Start Chatting" or "Launch XV" buttons on this page. It will take you directly to our official Zapier-powered interface.
+                        Just click any of the "Try XV Now" buttons to open our interactive community app. No downloads required.
                     </div>
                 </details>
                 <details class="glass rounded-2xl group overflow-hidden">
                     <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200">
-                        Is there a cost to use XV.ai?
+                        What should I do if XV gives a wrong answer?
                         <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
                     </summary>
                     <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
-                        The basic version of XV is free for everyone. We offer premium features for advanced developers, but our mission is to keep general companion features accessible.
-                    </div>
-                </details>
-                <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200">
-                        Does XV work on mobile phones?
-                        <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
-                    </summary>
-                    <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
-                        Absolutely. XV is fully responsive and works perfectly on smartphones, tablets, and desktops via any modern web browser.
+                        AI can sometimes make mistakes! If you spot an error, you can let XV know in the chat so it can learn, or use the feedback tool in the app to notify the DeepTide team.
                     </div>
                 </details>
             </div>
@@ -340,7 +387,7 @@
                     <div>
                         <h4 class="text-white font-bold mb-6 text-sm uppercase tracking-wider">Explore</h4>
                         <ul class="space-y-4 text-slate-500 text-sm">
-                            <li><button onclick="window.open('https://xvai.zapier.app', '_blank')" class="hover:text-indigo-400 transition text-left">The App</button></li>
+                            <li><a href="https://xvai.zapier.app" target="_blank" class="hover:text-indigo-400 transition">Open App</a></li>
                             <li><a href="#features" class="hover:text-indigo-400 transition">Features</a></li>
                             <li><a href="#testimonials" class="hover:text-indigo-400 transition">Reviews</a></li>
                         </ul>
@@ -363,10 +410,10 @@
                     <a href="#" class="text-slate-500 hover:text-white transition text-xl"><i class="fa-brands fa-x-twitter"></i></a>
                     <a href="#" class="text-slate-500 hover:text-white transition text-xl"><i class="fa-brands fa-discord"></i></a>
                     
-                    <!-- Roxie R Logo (Placed next to social icons) -->
+                    <!-- Rixie R Logo -->
                     <div class="flex items-center gap-2 px-3 py-1.5 glass rounded-full hover:scale-105 transition-transform cursor-default border-white/5">
-                        <span class="roxie-logo-text text-xl select-none font-black">R</span>
-                        <span class="text-[9px] font-black text-white tracking-widest uppercase">Roxie</span>
+                        <span class="rixie-logo-text text-xl select-none font-black">R</span>
+                        <span class="text-[9px] font-black text-white tracking-widest uppercase">Rixie</span>
                     </div>
                 </div>
             </div>
@@ -374,6 +421,7 @@
     </footer>
 
     <script>
+        // Scroll Reveal
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) entry.target.classList.add('active');
@@ -382,12 +430,53 @@
 
         document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-        function handleRating(btn, value) {
+        // State Management
+        let selectedValue = null;
+
+        function selectRating(btn, value) {
             document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
             btn.classList.add('selected');
-            const msg = document.getElementById('rating-message');
-            msg.innerText = `You rated XV ${value}/10! Thank you!`;
-            msg.style.opacity = '1';
+            selectedValue = value;
+        }
+
+        function submitReview() {
+            const name = document.getElementById('rev-name').value.trim();
+            const text = document.getElementById('rev-text').value.trim();
+            const feed = document.getElementById('review-feed');
+
+            if (!selectedValue) {
+                alert("Please select a rating from 1-10 first!");
+                return;
+            }
+            if (!name || !text) {
+                alert("Please add your name and a few words.");
+                return;
+            }
+
+            // Create new review element
+            const reviewDiv = document.createElement('div');
+            reviewDiv.className = "glass p-6 rounded-2xl border-white/5 transform translate-x-4 opacity-0 transition-all duration-500";
+            reviewDiv.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <span class="font-bold text-white">${name}</span>
+                    <span class="text-indigo-400 font-black px-2 py-1 bg-indigo-400/10 rounded-lg text-xs">${selectedValue}/10</span>
+                </div>
+                <p class="text-slate-400 text-sm leading-relaxed">${text}</p>
+            `;
+
+            // Insert at the top of feed
+            feed.insertBefore(reviewDiv, feed.firstChild);
+            
+            // Animation Trigger
+            setTimeout(() => {
+                reviewDiv.classList.remove('translate-x-4', 'opacity-0');
+            }, 50);
+
+            // Reset Form
+            document.getElementById('rev-name').value = '';
+            document.getElementById('rev-text').value = '';
+            document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+            selectedValue = null;
         }
     </script>
 </body>

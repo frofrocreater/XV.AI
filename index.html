@@ -66,7 +66,6 @@
             transform: translateY(-10px);
         }
 
-        /* Rainbow Logo Styling */
         .rixie-logo-text {
             background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff);
             -webkit-background-clip: text;
@@ -75,7 +74,6 @@
             font-weight: 900;
         }
 
-        /* Rating System */
         .rating-btn {
             transition: all 0.2s ease;
         }
@@ -84,12 +82,11 @@
             transform: scale(1.1);
         }
         .rating-btn.selected {
-            background: var(--primary);
-            color: white;
+            background: var(--primary) !important;
+            color: white !important;
             box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
         }
 
-        /* Logo Wave Animation */
         @keyframes wave {
             0%, 100% { transform: translateY(0) rotate(0deg); }
             50% { transform: translateY(-3px) rotate(8deg); }
@@ -113,7 +110,6 @@
             display:none;
         }
 
-        /* Custom Scrollbar for Reviews */
         #review-feed::-webkit-scrollbar {
             width: 6px;
         }
@@ -124,9 +120,43 @@
             background: rgba(99, 102, 241, 0.3);
             border-radius: 10px;
         }
+
+        /* Toast notification styling */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #6366f1;
+            color: #fff;
+            text-align: center;
+            border-radius: 12px;
+            padding: 16px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @keyframes fadein {
+            from {bottom: 0; opacity: 0;}
+            to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadeout {
+            from {bottom: 30px; opacity: 1;}
+            to {bottom: 0; opacity: 0;}
+        }
     </style>
 </head>
 <body class="min-h-screen relative">
+    <div id="toast">Message here</div>
+
     <!-- Animated Orbs -->
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
@@ -136,7 +166,7 @@
     <nav class="fixed w-full z-50 glass">
         <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
             <div class="flex items-center gap-3">
-                <div class="text-2xl font-extrabold tracking-tighter text-indigo-500">XV<span class="text-white">.ai</span></div>
+                <a href="#" class="text-2xl font-extrabold tracking-tighter text-indigo-500">XV<span class="text-white">.ai</span></a>
                 <div class="h-6 w-[1px] bg-slate-700 hidden sm:block"></div>
                 <div class="flex items-center gap-2 group cursor-default">
                     <div class="relative w-8 h-8 flex items-center justify-center">
@@ -251,19 +281,15 @@
     <section id="rate" class="py-24 px-6 reveal">
         <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
             <!-- Review Form -->
-            <div class="glass p-10 rounded-[3rem] border-white/10 flex flex-col justify-between">
+            <div class="glass p-8 md:p-10 rounded-[3rem] border-white/10 flex flex-col justify-between">
                 <div>
-                    <h2 class="text-4xl font-extrabold mb-4">Share Your Experience</h2>
+                    <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Share Your Experience</h2>
                     <p class="text-slate-400 mb-8">Help the DeepTide community grow by leaving your feedback.</p>
                     
                     <div class="mb-8">
                         <label class="block text-sm font-bold text-indigo-400 mb-4 uppercase tracking-widest">Numerical Rating</label>
-                        <div class="flex flex-wrap gap-2">
-                            <script>
-                                for(let i=1; i<=10; i++) {
-                                    document.write(`<button onclick="selectRating(this, ${i})" class="rating-btn w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center font-bold hover:border-indigo-500 transition-all text-slate-200">${i}</button>`);
-                                }
-                            </script>
+                        <div class="flex flex-wrap gap-2" id="rating-container">
+                            <!-- Ratings generated via JS -->
                         </div>
                     </div>
 
@@ -289,7 +315,7 @@
                     <h3 class="text-xl font-bold">Community Feed</h3>
                     <div class="text-xs text-slate-500 font-mono">LIVE UPDATES • 2026</div>
                 </div>
-                <div id="review-feed" class="flex-1 max-h-[600px] overflow-y-auto space-y-4 pr-4">
+                <div id="review-feed" class="flex-1 max-h-[600px] overflow-y-auto space-y-4 pr-2">
                     <!-- Initial Reviews -->
                     <div class="glass p-6 rounded-2xl border-white/5">
                         <div class="flex justify-between items-start mb-2">
@@ -316,7 +342,7 @@
             <h2 class="text-center text-3xl font-bold mb-16">Common Questions</h2>
             <div class="space-y-4">
                 <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
                         Is XV.ai safe for everyone?
                         <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
                     </summary>
@@ -325,7 +351,7 @@
                     </div>
                 </details>
                 <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
                         Can XV really code full games?
                         <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
                     </summary>
@@ -334,7 +360,7 @@
                     </div>
                 </details>
                 <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
                         Does XV.ai help with schoolwork?
                         <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
                     </summary>
@@ -343,7 +369,7 @@
                     </div>
                 </details>
                 <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
                         Is my data private?
                         <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
                     </summary>
@@ -352,16 +378,7 @@
                     </div>
                 </details>
                 <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200">
-                        How do I start using XV?
-                        <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
-                    </summary>
-                    <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
-                        Just click any of the "Try XV Now" buttons to open our interactive community app. No downloads required.
-                    </div>
-                </details>
-                <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
                         What should I do if XV gives a wrong answer?
                         <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
                     </summary>
@@ -369,6 +386,32 @@
                         AI can sometimes make mistakes! If you spot an error, you can let XV know in the chat so it can learn, or use the feedback tool in the app to notify the DeepTide team.
                     </div>
                 </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community Shoutout Section -->
+    <section class="py-24 px-6 reveal">
+        <div class="max-w-4xl mx-auto glass rounded-[3rem] p-12 border-indigo-500/30 text-center relative overflow-hidden">
+            <!-- Background Decoration -->
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-indigo-600/20 blur-3xl rounded-full"></div>
+            
+            <div class="relative z-10">
+                <div class="inline-block px-4 py-1.5 mb-6 text-xs font-bold tracking-widest text-white uppercase bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full">
+                    Community Spotlight
+                </div>
+                <h2 class="text-4xl font-extrabold mb-6">A Huge Shoutout to Alice!</h2>
+                <p class="text-xl text-slate-300 mb-8 leading-relaxed max-w-2xl mx-auto">
+                    We want to celebrate our amazing friend Alice and her incredible project at 
+                    <a href="https://Alicesfantastic.com" target="_blank" class="text-indigo-400 font-bold hover:underline">Alicesfantastics.com</a>. 
+                    Alice is a visionary creator, and XV is keeping its circuits crossed hoping to be included in 
+                    <span class="text-white font-bold italic">Alice's Sandbox AI</span> soon!
+                </p>
+                <div class="flex items-center justify-center gap-4 text-slate-400">
+                    <div class="h-[1px] w-12 bg-slate-700"></div>
+                    <i class="fa-solid fa-heart text-rose-500 animate-pulse"></i>
+                    <div class="h-[1px] w-12 bg-slate-700"></div>
+                </div>
             </div>
         </div>
     </section>
@@ -406,11 +449,9 @@
                     &copy; 2026 DEEPTIDE INC. SECURE & SAFE AI FOR ALL.
                 </div>
                 <div class="flex items-center gap-6">
-                    <!-- Social Links -->
-                    <a href="#" class="text-slate-500 hover:text-white transition text-xl"><i class="fa-brands fa-x-twitter"></i></a>
-                    <a href="#" class="text-slate-500 hover:text-white transition text-xl"><i class="fa-brands fa-discord"></i></a>
+                    <a href="#" class="text-slate-500 hover:text-white transition text-xl" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="#" class="text-slate-500 hover:text-white transition text-xl" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
                     
-                    <!-- Rixie R Logo -->
                     <div class="flex items-center gap-2 px-3 py-1.5 glass rounded-full hover:scale-105 transition-transform cursor-default border-white/5">
                         <span class="rixie-logo-text text-xl select-none font-black">R</span>
                         <span class="text-[9px] font-black text-white tracking-widest uppercase">Rixie</span>
@@ -421,17 +462,41 @@
     </footer>
 
     <script>
-        // Scroll Reveal
+        // Init Ratings
+        const ratingContainer = document.getElementById('rating-container');
+        for(let i=1; i<=10; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'rating-btn w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center font-bold hover:border-indigo-500 transition-all text-slate-200';
+            btn.innerText = i;
+            btn.onclick = (e) => selectRating(e.target, i);
+            ratingContainer.appendChild(btn);
+        }
+
+        // Scroll Reveal Implementation
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
-                if (entry.isIntersecting) entry.target.classList.add('active');
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
             });
-        }, { threshold: 0.1 });
+        }, observerOptions);
 
         document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
         // State Management
         let selectedValue = null;
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
 
         function selectRating(btn, value) {
             document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
@@ -440,16 +505,18 @@
         }
 
         function submitReview() {
-            const name = document.getElementById('rev-name').value.trim();
-            const text = document.getElementById('rev-text').value.trim();
+            const nameEl = document.getElementById('rev-name');
+            const textEl = document.getElementById('rev-text');
+            const name = nameEl.value.trim();
+            const text = textEl.value.trim();
             const feed = document.getElementById('review-feed');
 
             if (!selectedValue) {
-                alert("Please select a rating from 1-10 first!");
+                showToast("Please select a rating!");
                 return;
             }
             if (!name || !text) {
-                alert("Please add your name and a few words.");
+                showToast("Please fill out all fields.");
                 return;
             }
 
@@ -464,17 +531,18 @@
                 <p class="text-slate-400 text-sm leading-relaxed">${text}</p>
             `;
 
-            // Insert at the top of feed
+            // Insert at the top
             feed.insertBefore(reviewDiv, feed.firstChild);
             
-            // Animation Trigger
+            // Trigger animation
             setTimeout(() => {
                 reviewDiv.classList.remove('translate-x-4', 'opacity-0');
             }, 50);
 
-            // Reset Form
-            document.getElementById('rev-name').value = '';
-            document.getElementById('rev-text').value = '';
+            // Success feedback and Reset
+            showToast("Review posted! Thanks for the support.");
+            nameEl.value = '';
+            textEl.value = '';
             document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
             selectedValue = null;
         }

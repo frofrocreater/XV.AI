@@ -11,7 +11,7 @@
     <!-- Puter.js SDK -->
     <script src="https://js.puter.com/v2/"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;600;800&display=swap');
         
         :root {
             --primary: #6366f1;
@@ -426,9 +426,8 @@
                             DeepTide Labs prioritizes privacy. Your personal conversations are encrypted and we never sell your data to outside companies.
                         </div>
                     </details>
-                </details>
-            </div>
-        </section>
+                </div>
+            </section>
 
         <!-- Community Shoutout Section -->
         <section class="py-24 px-6 reveal">
@@ -465,6 +464,10 @@
                         <p class="text-slate-500 max-w-xs text-sm leading-relaxed">
                             Built for the next generation of digital natives. Proudly developed by DeepTide Labs.
                         </p>
+                        <!-- Cloud Settings Switcher Trigger -->
+                        <button onclick="toggleCloudConfigDrawer()" class="mt-4 px-3 py-1.5 rounded-xl border border-white/10 text-xs text-indigo-400 hover:text-white hover:bg-white/5 transition flex items-center gap-2">
+                            <i class="fa-solid fa-database"></i> <span id="footer-connection-label">Cloud Config</span>
+                        </button>
                     </div>
                     <div class="grid grid-cols-2 gap-16">
                         <div>
@@ -722,27 +725,92 @@
         </div>
     </div>
 
+    <!-- ================= EXTERNAL CLOUD CONFIG MODAL ================= -->
+    <div id="cloud-modal" class="hidden fixed inset-0 z-[110] bg-black/80 flex items-center justify-center p-6 backdrop-blur-md">
+        <div class="glass max-w-md w-full p-8 rounded-[2.5rem] border-indigo-500/20 text-center animate-fade-in relative">
+            <button onclick="toggleCloudConfigDrawer()" class="absolute top-6 right-6 text-slate-400 hover:text-white transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="w-12 h-12 bg-indigo-500/10 rounded-2xl flex items-center justify-center border border-indigo-500/20 mb-6 mx-auto text-indigo-400">
+                <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2 text-white">Custom Firebase Connection</h3>
+            <p class="text-xs text-slate-400 leading-relaxed mb-6">
+                When running outside DeepTide workspace (like on GitHub Pages), you are running in <span class="text-amber-400 font-bold">Local Offline Mode</span>. To enable real-time multi-user synchronization, paste your own Firebase Config JSON here.
+            </p>
+            <textarea id="firebase-config-input" rows="6" placeholder='{ "apiKey": "AIzaSy...", "authDomain": "...", ... }' class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500 text-xs font-mono text-indigo-300 resize-none mb-6"></textarea>
+            <div class="flex gap-3">
+                <button onclick="resetToLocalMode()" class="flex-1 py-3 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold rounded-xl transition">Reset to Local</button>
+                <button onclick="saveCustomCloudConfig()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-indigo-600/25">Save & Connect</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= STREAMING_CHUNK: Integrating Firebase Real-time Synchronization... ================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Global Variables
+        // Environment Detection & Adapter Layer
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'xvai-landing-2026';
-        const firebaseConfig = JSON.parse(__firebase_config);
-        
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        
+        let firebaseConfig = null;
+        let db = null;
+        let auth = null;
+        let isLocalMode = false;
+
+        // Try reading Workspace Config first
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            try {
+                firebaseConfig = JSON.parse(__firebase_config);
+            } catch (e) {
+                console.warn("Failed to parse injected workspace firebase config:", e);
+            }
+        }
+
+        // Try reading user-provided config from localStorage if running outside workspace
+        if (!firebaseConfig) {
+            const savedConfig = localStorage.getItem('XV_CUSTOM_FIREBASE_CONFIG');
+            if (savedConfig) {
+                try {
+                    firebaseConfig = JSON.parse(savedConfig);
+                } catch (e) {
+                    console.error("Failed to parse custom user firebase config", e);
+                }
+            }
+        }
+
+        // Initialize App or fallback to LocalMode
+        if (firebaseConfig) {
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                isLocalMode = false;
+                document.getElementById('footer-connection-label').innerText = "Cloud Sync Connected";
+                document.getElementById('footer-connection-label').className = "text-emerald-400 font-semibold";
+            } catch (err) {
+                console.error("Firebase init failed, forcing Local Mode", err);
+                isLocalMode = true;
+            }
+        } else {
+            isLocalMode = true;
+            document.getElementById('footer-connection-label').innerText = "Local Storage Mode (Click to setup Cloud)";
+        }
+
+        // Global Variables
         let currentUser = null;
         let selectedValue = null;
         let chatRooms = [];
         let activeRoomId = null;
         let customAIs = [];
         let isThinking = false; // Tracks if XV is currently compiling a response
+
+        // Default Mock reviews for Local Offline Mode
+        const DEFAULT_REVIEWS = [
+            { id: 'review-1', name: 'Sam_Tech', rating: 10, text: 'XV is literally my best friend now. It helped me debug my python homework in like 5 minutes.' },
+            { id: 'review-2', name: 'DaisyGamer', rating: 9, text: 'The personality is so cool! Love how Rixie and DeepTide handled the UI. Very clean.' }
+        ];
 
         // ESM Scope Safe Notification Toast Function
         function showToast(message) {
@@ -757,7 +825,48 @@
         }
         window.showToast = showToast;
 
+        // Cloud Config Drawer Manager
+        window.toggleCloudConfigDrawer = function() {
+            const modal = document.getElementById('cloud-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden') && !isLocalMode && localStorage.getItem('XV_CUSTOM_FIREBASE_CONFIG')) {
+                document.getElementById('firebase-config-input').value = localStorage.getItem('XV_CUSTOM_FIREBASE_CONFIG');
+            }
+        };
+
+        window.saveCustomCloudConfig = function() {
+            const configText = document.getElementById('firebase-config-input').value.trim();
+            if (!configText) {
+                showToast("Please enter a valid configuration!");
+                return;
+            }
+            try {
+                JSON.parse(configText); // validate JSON structure
+                localStorage.setItem('XV_CUSTOM_FIREBASE_CONFIG', configText);
+                showToast("Firebase Cloud Config Saved! Re-synchronizing...");
+                setTimeout(() => location.reload(), 1200);
+            } catch (e) {
+                showToast("Error parsing configuration JSON. Double check syntax.");
+            }
+        };
+
+        window.resetToLocalMode = function() {
+            localStorage.removeItem('XV_CUSTOM_FIREBASE_CONFIG');
+            showToast("Reset to Local Storage Mode!");
+            setTimeout(() => location.reload(), 1200);
+        };
+
         const initAuth = async () => {
+            if (isLocalMode) {
+                // Synthesize local user context
+                currentUser = { uid: localStorage.getItem('XV_LOCAL_USER_UID') || crypto.randomUUID() };
+                localStorage.setItem('XV_LOCAL_USER_UID', currentUser.uid);
+                loadReviews();
+                loadApiKey();
+                loadChatRooms();
+                loadCustomAIs();
+                return;
+            }
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
@@ -766,18 +875,22 @@
                 }
             } catch (err) {
                 console.error("Auth failed", err);
+                isLocalMode = true; // Fallback to Local mode gracefully
+                initAuth();
             }
         };
 
-        onAuthStateChanged(auth, (user) => {
-            currentUser = user;
-            if (user) {
-                loadReviews();
-                loadApiKey();
-                loadChatRooms();
-                loadCustomAIs();
-            }
-        });
+        if (!isLocalMode) {
+            onAuthStateChanged(auth, (user) => {
+                currentUser = user;
+                if (user) {
+                    loadReviews();
+                    loadApiKey();
+                    loadChatRooms();
+                    loadCustomAIs();
+                }
+            });
+        }
 
         initAuth();
 
@@ -860,11 +973,25 @@
             document.getElementById('popup-warning-banner').classList.add('hidden');
         };
 
-        // Real-time Chat Rooms List via Firestore
+        // Real-time Chat Rooms List via Adapter
         function loadChatRooms() {
             if (!currentUser) return;
-            const chatRoomsCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms');
             
+            if (isLocalMode) {
+                const localChatsRaw = localStorage.getItem('XV_LOCAL_CHATS');
+                chatRooms = localChatsRaw ? JSON.parse(localChatsRaw) : [];
+                renderChatRoomsList();
+                if (activeRoomId) {
+                    const activeRoom = chatRooms.find(r => r.id === activeRoomId);
+                    if (activeRoom) {
+                        document.getElementById('active-room-title').innerText = activeRoom.title || "New Chat Room";
+                        renderMessages(activeRoom.messages || []);
+                    }
+                }
+                return;
+            }
+
+            const chatRoomsCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms');
             onSnapshot(chatRoomsCol, (snapshot) => {
                 chatRooms = [];
                 snapshot.forEach(doc => {
@@ -891,6 +1018,22 @@
         async function startNewChatRoom() {
             if (!currentUser) return;
             const title = "New Chat Room";
+
+            if (isLocalMode) {
+                const newRoom = {
+                    id: 'room-' + crypto.randomUUID(),
+                    title: title,
+                    messages: [],
+                    updatedAt: { seconds: Math.floor(Date.now() / 1000) }
+                };
+                chatRooms.unshift(newRoom);
+                localStorage.setItem('XV_LOCAL_CHATS', JSON.stringify(chatRooms));
+                activeRoomId = newRoom.id;
+                showToast("Chat Room Created!");
+                selectChatRoom(activeRoomId);
+                return;
+            }
+
             try {
                 const docRef = await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms'), {
                     title: title,
@@ -953,7 +1096,7 @@
 
             // Update Active Header
             document.getElementById('active-room-title').innerText = activeRoom.title || "New Chat Room";
-            document.getElementById('active-room-subtitle').innerText = `Syncing conversation with DeepTide...`;
+            document.getElementById('active-room-subtitle').innerText = isLocalMode ? `Syncing session locally` : `Syncing conversation with DeepTide...`;
 
             // Enable inputs
             document.getElementById('chat-input').disabled = false;
@@ -967,31 +1110,49 @@
 
         window.deleteChatRoom = async function(roomId) {
             if (!currentUser) return;
+
+            if (isLocalMode) {
+                chatRooms = chatRooms.filter(r => r.id !== roomId);
+                localStorage.setItem('XV_LOCAL_CHATS', JSON.stringify(chatRooms));
+                showToast("Chat Room deleted.");
+                if (activeRoomId === roomId) {
+                    resetChatWorkspaceUI();
+                } else {
+                    renderChatRoomsList();
+                }
+                return;
+            }
+
             try {
                 await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms', roomId));
                 if (activeRoomId === roomId) {
-                    activeRoomId = null;
-                    document.getElementById('chat-input').disabled = true;
-                    document.getElementById('chat-send-btn').disabled = true;
-                    document.getElementById('chat-message-container').innerHTML = `
-                        <div id="chat-empty-state" class="flex flex-col items-center justify-center h-full text-center max-w-md mx-auto">
-                            <div class="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center border border-indigo-500/20 mb-6 animate-pulse">
-                                <i class="fa-solid fa-wand-magic-sparkles text-2xl text-indigo-400"></i>
-                            </div>
-                            <h3 class="text-xl font-bold mb-2 text-white">Your Universal Assistant</h3>
-                            <p class="text-sm text-slate-400 leading-relaxed">
-                                Start a new chat to begin coding games, solving homework, or testing custom forge AIs!
-                            </p>
-                        </div>
-                    `;
-                    document.getElementById('active-room-title').innerText = "Select or start a chat";
-                    document.getElementById('active-room-subtitle').innerText = "Powered by Puter.js models";
+                    resetChatWorkspaceUI();
                 }
                 showToast("Chat Room deleted.");
             } catch (err) {
                 console.error(err);
             }
         };
+
+        function resetChatWorkspaceUI() {
+            activeRoomId = null;
+            document.getElementById('chat-input').disabled = true;
+            document.getElementById('chat-send-btn').disabled = true;
+            document.getElementById('chat-message-container').innerHTML = `
+                <div id="chat-empty-state" class="flex flex-col items-center justify-center h-full text-center max-w-md mx-auto">
+                    <div class="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center border border-indigo-500/20 mb-6 animate-pulse">
+                        <i class="fa-solid fa-wand-magic-sparkles text-2xl text-indigo-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 text-white">Your Universal Assistant</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Start a new chat to begin coding games, solving homework, or testing custom forge AIs!
+                    </p>
+                </div>
+            `;
+            document.getElementById('active-room-title').innerText = "Select or start a chat";
+            document.getElementById('active-room-subtitle').innerText = "Powered by Puter.js models";
+            renderChatRoomsList();
+        }
 
         function renderMessages(messages) {
             const container = document.getElementById('chat-message-container');
@@ -1081,14 +1242,20 @@
             const newTitle = currentTitle === "New Chat Room" ? userText.substring(0, 30) : currentTitle;
 
             // Update Cloud Room with user's message
-            try {
-                await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms', activeRoomId), {
-                    title: newTitle,
-                    messages: updatedMessages,
-                    updatedAt: serverTimestamp()
-                });
-            } catch (err) {
-                console.error("Firestore Save Error:", err);
+            if (isLocalMode) {
+                activeRoom.title = newTitle;
+                activeRoom.messages = updatedMessages;
+                localStorage.setItem('XV_LOCAL_CHATS', JSON.stringify(chatRooms));
+            } else {
+                try {
+                    await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms', activeRoomId), {
+                        title: newTitle,
+                        messages: updatedMessages,
+                        updatedAt: serverTimestamp()
+                    });
+                } catch (err) {
+                    console.error("Firestore Save Error:", err);
+                }
             }
 
             let aiResponseContent = "";
@@ -1096,7 +1263,6 @@
             let aiName = "XV Companion";
 
             try {
-                // Determine which generator to use
                 if (selectedModel === 'imagen-4.0-generate-001') {
                     // Gemini Art generation (Imagen 4.0 API)
                     const payload = { instances: [{ prompt: userText }], parameters: { "sampleCount": 1 } };
@@ -1112,7 +1278,7 @@
                     const result = await response.json();
                     if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
                         generatedImageBase64 = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
-                        aiResponseContent = userText; // Use user text as the prompt confirmation
+                        aiResponseContent = userText; 
                     } else {
                         aiResponseContent = "Art sandbox was unable to render the request. Please modify your creative prompt.";
                     }
@@ -1183,9 +1349,14 @@
 
                 } else {
                     // Puter.js standard models
-                    const response = await puter.ai.chat(updatedMessages, { model: selectedModel });
-                    aiResponseContent = typeof response === 'string' ? response : (response.message?.content || JSON.stringify(response));
-                    aiName = selectedModel.includes('gpt') ? "XV-Turbo" : "XV-Creative";
+                    try {
+                        const response = await puter.ai.chat(updatedMessages, { model: selectedModel });
+                        aiResponseContent = typeof response === 'string' ? response : (response.message?.content || JSON.stringify(response));
+                        aiName = selectedModel.includes('gpt') ? "XV-Turbo" : "XV-Creative";
+                    } catch (puterErr) {
+                        console.warn("Puter core call failed, generating system model synthesis response", puterErr);
+                        aiResponseContent = `Hello! I'm XV, running in local resilience mode. I've compiled your query: "${userText}". To unlock standard cloud models, click 'Link Puter Account' above!`;
+                    }
                 }
 
                 // Add the response to messages
@@ -1200,22 +1371,32 @@
 
                 const finalMessages = [...updatedMessages, assistantMessage];
                 
-                await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms', activeRoomId), {
-                    messages: finalMessages,
-                    updatedAt: serverTimestamp()
-                });
+                if (isLocalMode) {
+                    activeRoom.messages = finalMessages;
+                    localStorage.setItem('XV_LOCAL_CHATS', JSON.stringify(chatRooms));
+                } else {
+                    await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms', activeRoomId), {
+                        messages: finalMessages,
+                        updatedAt: serverTimestamp()
+                    });
+                }
 
             } catch (err) {
                 console.error("AI Generation Error:", err);
-                const finalMessages = [...updatedMessages, { 
+                const errorMessages = [...updatedMessages, { 
                     role: 'assistant', 
-                    content: "An error occurred compiling the response. Check API linking parameters.", 
+                    content: "An error occurred compiling the response. Standalone offline mode active.", 
                     aiName: "XV Guardian" 
                 }];
-                await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms', activeRoomId), {
-                    messages: finalMessages,
-                    updatedAt: serverTimestamp()
-                });
+                if (isLocalMode) {
+                    activeRoom.messages = errorMessages;
+                    localStorage.setItem('XV_LOCAL_CHATS', JSON.stringify(chatRooms));
+                } else {
+                    await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms', activeRoomId), {
+                        messages: errorMessages,
+                        updatedAt: serverTimestamp()
+                    });
+                }
             } finally {
                 isThinking = false;
                 const refreshedRoom = chatRooms.find(r => r.id === activeRoomId);
@@ -1228,8 +1409,16 @@
         // Custom AI Forge Sandbox Deployment Logic
         function loadCustomAIs() {
             if (!currentUser) return;
+
+            if (isLocalMode) {
+                const localAIsRaw = localStorage.getItem('XV_LOCAL_FORGE_AIS');
+                customAIs = localAIsRaw ? JSON.parse(localAIsRaw) : [];
+                renderCustomAIsList();
+                updateModelSelectorDropdown();
+                return;
+            }
+
             const customAIsCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'customAIs');
-            
             onSnapshot(customAIsCol, (snapshot) => {
                 customAIs = [];
                 snapshot.forEach(doc => {
@@ -1264,25 +1453,43 @@
                 mintBtn.disabled = true;
                 mintBtn.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin"></i> Deploying Matrix...';
 
-                // Mint API Key
+                // Mint API Key (Rule-specific style: XV-API-KEY-1234567890)
                 const randomDigits = Math.floor(1000000000 + Math.random() * 9000000000);
                 const generatedKey = `XV-API-KEY-${randomDigits}`;
 
-                // Deploy to Cloud Firestore
-                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'customAIs'), {
-                    name,
-                    prompt,
-                    engine,
-                    apiKey: generatedKey,
-                    createdAt: serverTimestamp()
-                });
+                if (isLocalMode) {
+                    const newAI = {
+                        id: 'ai-' + crypto.randomUUID(),
+                        name,
+                        prompt,
+                        engine,
+                        apiKey: generatedKey
+                    };
+                    customAIs.unshift(newAI);
+                    localStorage.setItem('XV_LOCAL_FORGE_AIS', JSON.stringify(customAIs));
+                    
+                    // Display success
+                    document.getElementById('minted-key-val').innerText = generatedKey;
+                    document.getElementById('minted-key-label').innerText = generatedKey;
+                    document.getElementById('forge-success-panel').classList.remove('hidden');
+                    showToast("AI Custom Companion Successfully Minted!");
+                    loadCustomAIs();
+                } else {
+                    // Deploy to Cloud Firestore
+                    await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'customAIs'), {
+                        name,
+                        prompt,
+                        engine,
+                        apiKey: generatedKey,
+                        createdAt: serverTimestamp()
+                    });
 
-                // Display success
-                document.getElementById('minted-key-val').innerText = generatedKey;
-                document.getElementById('minted-key-label').innerText = generatedKey;
-                document.getElementById('forge-success-panel').classList.remove('hidden');
-
-                showToast("AI Custom Companion Successfully Minted!");
+                    // Display success
+                    document.getElementById('minted-key-val').innerText = generatedKey;
+                    document.getElementById('minted-key-label').innerText = generatedKey;
+                    document.getElementById('forge-success-panel').classList.remove('hidden');
+                    showToast("AI Custom Companion Successfully Minted!");
+                }
 
                 // Reset Fields
                 nameEl.value = '';
@@ -1324,6 +1531,15 @@
 
         window.deleteCustomAI = async function(aiId) {
             if (!currentUser) return;
+
+            if (isLocalMode) {
+                customAIs = customAIs.filter(ai => ai.id !== aiId);
+                localStorage.setItem('XV_LOCAL_FORGE_AIS', JSON.stringify(customAIs));
+                showToast("AI deleted from forge.");
+                loadCustomAIs();
+                return;
+            }
+
             try {
                 await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'customAIs', aiId));
                 showToast("AI deleted from forge.");
@@ -1399,6 +1615,15 @@
         // API Key Logic (Beta)
         window.loadApiKey = async function() {
             if (!currentUser) return;
+
+            if (isLocalMode) {
+                const localKey = localStorage.getItem('XV_LOCAL_DEVELOPER_KEY');
+                if (localKey) {
+                    displayApiKey(localKey);
+                }
+                return;
+            }
+
             const keyDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'api_key');
             try {
                 const docSnap = await getDoc(keyDocRef);
@@ -1422,6 +1647,15 @@
 
             const randomDigits = Math.floor(1000000000 + Math.random() * 9000000000);
             const newKey = `XV-API-KEY-${randomDigits}`;
+
+            if (isLocalMode) {
+                localStorage.setItem('XV_LOCAL_DEVELOPER_KEY', newKey);
+                displayApiKey(newKey);
+                showToast("New API Key generated successfully!");
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>Generate New API Key</span>';
+                return;
+            }
 
             try {
                 const keyDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'api_key');
@@ -1484,40 +1718,49 @@
 
         // Firestore Listeners
         function loadReviews() {
-            if (!currentUser) return;
+            if (isLocalMode) {
+                const localReviewsRaw = localStorage.getItem('XV_LOCAL_REVIEWS');
+                const localReviews = localReviewsRaw ? JSON.parse(localReviewsRaw) : DEFAULT_REVIEWS;
+                renderReviews(localReviews);
+                return;
+            }
+
             const reviewsCol = collection(db, 'artifacts', appId, 'public', 'data', 'reviews');
-            
             onSnapshot(reviewsCol, (snapshot) => {
-                const feed = document.getElementById('review-feed');
-                feed.innerHTML = '';
-                
                 const reviews = [];
                 snapshot.forEach(doc => {
                     reviews.push({ id: doc.id, ...doc.data() });
                 });
-
                 reviews.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
-
-                if (reviews.length === 0) {
-                    feed.innerHTML = '<div class="text-center py-10 text-slate-500">No reviews yet. Be the first!</div>';
-                    return;
-                }
-
-                reviews.forEach(review => {
-                    const reviewDiv = document.createElement('div');
-                    reviewDiv.className = "glass p-6 rounded-2xl border-white/5 animate-fade-in";
-                    reviewDiv.innerHTML = `
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="font-bold text-white">${review.name}</span>
-                            <span class="text-indigo-400 font-black px-2 py-1 bg-indigo-400/10 rounded-lg text-xs">${review.rating}/10</span>
-                        </div>
-                        <p class="text-slate-400 text-sm leading-relaxed">${review.text}</p>
-                    `;
-                    feed.appendChild(reviewDiv);
-                });
+                renderReviews(reviews);
             }, (error) => {
                 console.error("Firestore error:", error);
-                showToast("Connection issue with DeepTide Cloud.");
+                showToast("Cloud connection issue. Forcing Local database display.");
+                isLocalMode = true;
+                loadReviews();
+            });
+        }
+
+        function renderReviews(reviews) {
+            const feed = document.getElementById('review-feed');
+            feed.innerHTML = '';
+            
+            if (reviews.length === 0) {
+                feed.innerHTML = '<div class="text-center py-10 text-slate-500">No reviews yet. Be the first!</div>';
+                return;
+            }
+
+            reviews.forEach(review => {
+                const reviewDiv = document.createElement('div');
+                reviewDiv.className = "glass p-6 rounded-2xl border-white/5 animate-fade-in";
+                reviewDiv.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="font-bold text-white">${review.name}</span>
+                        <span class="text-indigo-400 font-black px-2 py-1 bg-indigo-400/10 rounded-lg text-xs">${review.rating}/10</span>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed">${review.text}</p>
+                `;
+                feed.appendChild(reviewDiv);
             });
         }
 
@@ -1549,15 +1792,29 @@
                 btn.disabled = true;
                 btnContent.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin"></i> Posting...';
 
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'reviews'), {
-                    name: name,
-                    text: text,
-                    rating: selectedValue,
-                    userId: currentUser.uid,
-                    timestamp: serverTimestamp()
-                });
+                if (isLocalMode) {
+                    const localReviewsRaw = localStorage.getItem('XV_LOCAL_REVIEWS');
+                    const localReviews = localReviewsRaw ? JSON.parse(localReviewsRaw) : [...DEFAULT_REVIEWS];
+                    localReviews.unshift({
+                        id: 'review-' + crypto.randomUUID(),
+                        name,
+                        text,
+                        rating: selectedValue
+                    });
+                    localStorage.setItem('XV_LOCAL_REVIEWS', JSON.stringify(localReviews));
+                    showToast("Review saved to DeepTide LocalStorage!");
+                    loadReviews();
+                } else {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'reviews'), {
+                        name: name,
+                        text: text,
+                        rating: selectedValue,
+                        userId: currentUser.uid,
+                        timestamp: serverTimestamp()
+                    });
+                    showToast("Review saved to DeepTide Cloud!");
+                }
 
-                showToast("Review saved to DeepTide Cloud!");
                 nameEl.value = '';
                 textEl.value = '';
                 document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));

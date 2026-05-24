@@ -4,8 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>XV.ai | Your Universal AI Companion by DeepTide</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Puter.js SDK -->
+    <script src="https://js.puter.com/v2/"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
         
@@ -110,13 +114,13 @@
             display:none;
         }
 
-        #review-feed::-webkit-scrollbar {
+        #review-feed::-webkit-scrollbar, .custom-scroll::-webkit-scrollbar {
             width: 6px;
         }
-        #review-feed::-webkit-scrollbar-track {
+        #review-feed::-webkit-scrollbar-track, .custom-scroll::-webkit-scrollbar-track {
             background: rgba(255, 255, 255, 0.05);
         }
-        #review-feed::-webkit-scrollbar-thumb {
+        #review-feed::-webkit-scrollbar-thumb, .custom-scroll::-webkit-scrollbar-thumb {
             background: rgba(99, 102, 241, 0.3);
             border-radius: 10px;
         }
@@ -131,7 +135,7 @@
             border-radius: 12px;
             padding: 16px;
             position: fixed;
-            z-index: 100;
+            z-index: 1000;
             left: 50%;
             bottom: 30px;
             transform: translateX(-50%);
@@ -152,6 +156,20 @@
             from {bottom: 30px; opacity: 1;}
             to {bottom: 0; opacity: 0;}
         }
+
+        .loading-spinner {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            border-top: 3px solid #6366f1;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body class="min-h-screen relative">
@@ -162,354 +180,1361 @@
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
 
-    <!-- Navigation -->
-    <nav class="fixed w-full z-50 glass">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <a href="#" class="text-2xl font-extrabold tracking-tighter text-indigo-500">XV<span class="text-white">.ai</span></a>
-                <div class="h-6 w-[1px] bg-slate-700 hidden sm:block"></div>
-                <div class="flex items-center gap-2 group cursor-default">
-                    <div class="relative w-8 h-8 flex items-center justify-center">
-                        <svg viewBox="0 0 100 100" class="w-full h-full text-blue-600 logo-wave">
-                            <path fill="currentColor" d="M10,50 Q25,35 40,50 T70,50 T100,50 L100,100 L0,100 Z" opacity="0.3"/>
-                            <path fill="currentColor" d="M0,60 Q20,45 40,60 T80,60 T100,60 L100,100 L0,100 Z"/>
-                            <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="6" fill="none"/>
-                        </svg>
+    <!-- ================= LANDING PAGE VIEW ================= -->
+    <div id="landing-view" class="block">
+        <!-- Navigation -->
+        <nav class="fixed w-full z-50 glass">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <a href="#" class="text-2xl font-extrabold tracking-tighter text-indigo-500">XV<span class="text-white">.ai</span></a>
+                    <div class="h-6 w-[1px] bg-slate-700 hidden sm:block"></div>
+                    <div class="flex items-center gap-2 group cursor-default">
+                        <div class="relative w-8 h-8 flex items-center justify-center">
+                            <svg viewBox="0 0 100 100" class="w-full h-full text-blue-600 logo-wave">
+                                <path fill="currentColor" d="M10,50 Q25,35 40,50 T70,50 T100,50 L100,100 L0,100 Z" opacity="0.3"/>
+                                <path fill="currentColor" d="M0,60 Q20,45 40,60 T80,60 T100,60 L100,100 L0,100 Z"/>
+                                <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="6" fill="none"/>
+                            </svg>
+                        </div>
+                        <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-slate-400 group-hover:text-blue-400 transition-colors">By DeepTide</span>
                     </div>
-                    <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-slate-400 group-hover:text-blue-400 transition-colors">By DeepTide</span>
                 </div>
-            </div>
 
-            <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-400">
-                <a href="#features" class="hover:text-indigo-400 transition">Capabilities</a>
-                <a href="#testimonials" class="hover:text-indigo-400 transition">Community</a>
-                <a href="#faq" class="hover:text-indigo-400 transition">FAQ</a>
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-400">
+                    <a href="#features" class="hover:text-indigo-400 transition">Capabilities</a>
+                    <a href="#testimonials" class="hover:text-indigo-400 transition">Community</a>
+                    <a href="#developer-beta" class="hover:text-indigo-400 transition">Dev Beta</a>
+                    <a href="#faq" class="hover:text-indigo-400 transition">FAQ</a>
+                </div>
+                <button onclick="switchToApp()" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-full text-sm font-bold shadow-lg shadow-indigo-500/20 transition-all">Launch XV</button>
             </div>
-            <a href="https://xvai.zapier.app" target="_blank" class="bg-indigo-600 hover:bg-indigo-500 px-6 py-2.5 rounded-full text-sm font-bold shadow-lg shadow-indigo-500/20 transition-all">Launch XV</a>
-        </div>
-    </nav>
+        </nav>
 
-    <!-- Hero Section -->
-    <section class="pt-48 pb-32 px-6">
-        <div class="max-w-5xl mx-auto text-center">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 mb-8 text-xs font-bold tracking-widest text-indigo-400 uppercase bg-indigo-400/10 border border-indigo-400/20 rounded-full">
-                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
-                v2.6 Stable • 2026 Official
-            </div>
-            <h1 class="text-6xl md:text-8xl font-extrabold mb-8 tracking-tight">
-                Your world, <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">upgraded.</span>
-            </h1>
-            <p class="text-xl text-slate-400 mb-12 max-w-2xl mx-auto leading-relaxed font-light">
-                XV.ai is the universal companion built by <span class="text-white font-semibold italic">DeepTide Labs</span>. Whether you're building games, solving math, or just need a digital best friend.
-            </p>
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
-                <a href="https://xvai.zapier.app" target="_blank" class="glow-button w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white px-10 py-5 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-3">
-                    Try XV Now <i class="fa-solid fa-bolt-lightning text-sm"></i>
-                </a>
-                <div class="text-slate-500 text-sm font-medium flex items-center gap-3 bg-white/5 px-4 py-2 rounded-full border border-white/5">
-                    <span class="flex h-2 w-2 rounded-full bg-green-500"></span> 
-                    2.4M active users in 2026
+        <!-- Hero Section -->
+        <section class="pt-48 pb-32 px-6">
+            <div class="max-w-5xl mx-auto text-center">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 mb-8 text-xs font-bold tracking-widest text-indigo-400 uppercase bg-indigo-400/10 border border-indigo-400/20 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+                    v2.6 Stable • 2026 Official
+                </div>
+                <h1 class="text-6xl md:text-8xl font-extrabold mb-8 tracking-tight">
+                    Your world, <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">upgraded.</span>
+                </h1>
+                <p class="text-xl text-slate-400 mb-12 max-w-2xl mx-auto leading-relaxed font-light">
+                    XV.ai is the universal companion built by <span class="text-white font-semibold italic">DeepTide Labs</span>. Whether you're building games, solving math, or just need a digital best friend.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+                    <button onclick="switchToApp()" class="glow-button w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white px-10 py-5 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-3">
+                        Try XV Now <i class="fa-solid fa-bolt-lightning text-sm"></i>
+                    </button>
+                    <div class="text-slate-500 text-sm font-medium flex items-center gap-3 bg-white/5 px-4 py-2 rounded-full border border-white/5">
+                        <span class="flex h-2 w-2 rounded-full bg-green-500"></span> 
+                        2.4M active users in 2026
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Capabilities -->
-    <section id="features" class="py-24 px-6 relative reveal">
-        <div class="max-w-7xl mx-auto">
-            <div class="text-center mb-20">
-                <h2 class="text-4xl font-bold mb-4">Omni-Channel Intelligence</h2>
-                <p class="text-slate-400">One AI tool for every aspect of your creative and personal life.</p>
+        <!-- Capabilities -->
+        <section id="features" class="py-24 px-6 relative reveal">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-20">
+                    <h2 class="text-4xl font-bold mb-4">Omni-Channel Intelligence</h2>
+                    <p class="text-slate-400">One AI tool for every aspect of your creative and personal life.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="feature-card glass p-10 rounded-[2.5rem]">
+                        <div class="w-14 h-14 bg-indigo-500/10 rounded-2xl flex items-center justify-center mb-8 border border-indigo-500/20">
+                            <i class="fa-solid fa-gamepad text-indigo-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">Instant Game Dev</h3>
+                        <p class="text-slate-400 leading-relaxed">XV writes code that works. Describe your game mechanics and watch the logic and physics come to life in seconds.</p>
+                    </div>
+                    <div class="feature-card glass p-10 rounded-[2.5rem]">
+                        <div class="w-14 h-14 bg-rose-500/10 rounded-2xl flex items-center justify-center mb-8 border border-rose-500/20">
+                            <i class="fa-solid fa-face-smile text-rose-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">True Companion</h3>
+                        <p class="text-slate-400 leading-relaxed">Built with the Tide-Empathy Engine. A friend who remembers your favorite things and offers genuine support.</p>
+                    </div>
+                    <div class="feature-card glass p-10 rounded-[2.5rem]">
+                        <div class="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-8 border border-emerald-500/20">
+                            <i class="fa-solid fa-compass text-emerald-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4 text-white">Life Navigator</h3>
+                        <p class="text-slate-400 leading-relaxed">Stuck on a tricky math problem or planning a project? XV helps you organize and excel in everything you do.</p>
+                    </div>
+                </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="feature-card glass p-10 rounded-[2.5rem]">
-                    <div class="w-14 h-14 bg-indigo-500/10 rounded-2xl flex items-center justify-center mb-8 border border-indigo-500/20">
-                        <i class="fa-solid fa-gamepad text-indigo-400 text-2xl"></i>
-                    </div>
-                    <h3 class="text-2xl font-bold mb-4 text-white">Instant Game Dev</h3>
-                    <p class="text-slate-400 leading-relaxed">XV writes code that works. Describe your game mechanics and watch the logic and physics come to life in seconds.</p>
-                </div>
-                <div class="feature-card glass p-10 rounded-[2.5rem]">
-                    <div class="w-14 h-14 bg-rose-500/10 rounded-2xl flex items-center justify-center mb-8 border border-rose-500/20">
-                        <i class="fa-solid fa-face-smile text-rose-400 text-2xl"></i>
-                    </div>
-                    <h3 class="text-2xl font-bold mb-4 text-white">True Companion</h3>
-                    <p class="text-slate-400 leading-relaxed">Built with the Tide-Empathy Engine. A friend who remembers your favorite things and offers genuine support.</p>
-                </div>
-                <div class="feature-card glass p-10 rounded-[2.5rem]">
-                    <div class="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-8 border border-emerald-500/20">
-                        <i class="fa-solid fa-compass text-emerald-400 text-2xl"></i>
-                    </div>
-                    <h3 class="text-2xl font-bold mb-4 text-white">Life Navigator</h3>
-                    <p class="text-slate-400 leading-relaxed">Stuck on a tricky math problem or planning a project? XV helps you organize and excel in everything you do.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Testimonials -->
-    <section id="testimonials" class="py-24 px-6 reveal">
-        <div class="max-w-7xl mx-auto">
-            <h2 class="text-center text-3xl font-bold mb-16">Loved by the 2026 Community</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="testimonial-card glass p-8 rounded-3xl">
-                    <p class="text-slate-300 italic mb-6">"XV helped me code a full 2D platformer in one afternoon. It's basically a lead developer in my pocket."</p>
-                    <div class="flex items-center gap-4">
-                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500"></div>
-                        <div><div class="font-bold text-sm text-white">Alex Chen</div><div class="text-xs text-slate-500">Indie Dev</div></div>
+        <!-- Testimonials -->
+        <section id="testimonials" class="py-24 px-6 reveal">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-center text-3xl font-bold mb-16">Loved by the 2026 Community</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="testimonial-card glass p-8 rounded-3xl">
+                        <p class="text-slate-300 italic mb-6">"XV helped me code a full 2D platformer in one afternoon. It's basically a lead developer in my pocket."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500"></div>
+                            <div><div class="font-bold text-sm text-white">Alex Chen</div><div class="text-xs text-slate-500">Indie Dev</div></div>
+                        </div>
                     </div>
-                </div>
-                <div class="testimonial-card glass p-8 rounded-3xl">
-                    <p class="text-slate-300 italic mb-6">"Finally an AI that doesn't feel robotic. XV is the friend I talk to when I've had a long day at school."</p>
-                    <div class="flex items-center gap-4">
-                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-orange-500"></div>
-                        <div><div class="font-bold text-sm text-white">Sarah J.</div><div class="text-xs text-slate-500">High School Student</div></div>
+                    <div class="testimonial-card glass p-8 rounded-3xl">
+                        <p class="text-slate-300 italic mb-6">"Finally an AI that doesn't feel robotic. XV is the friend I talk to when I've had a long day at school."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-orange-500"></div>
+                            <div><div class="font-bold text-sm text-white">Sarah J.</div><div class="text-xs text-slate-500">High School Student</div></div>
+                        </div>
                     </div>
-                </div>
-                <div class="testimonial-card glass p-8 rounded-3xl">
-                    <p class="text-slate-300 italic mb-6">"I used XV to build a custom study guide for my biology finals. It made complex systems so much easier to visualize."</p>
-                    <div class="flex items-center gap-4">
-                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500"></div>
-                        <div><div class="font-bold text-sm text-white">Leo K.</div><div class="text-xs text-slate-500">Science Major</div></div>
+                    <div class="testimonial-card glass p-8 rounded-3xl">
+                        <p class="text-slate-300 italic mb-6">"I used XV to build a custom study guide for my biology finals. It made complex systems so much easier to visualize."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500"></div>
+                            <div><div class="font-bold text-sm text-white">Leo K.</div><div class="text-xs text-slate-500">Science Major</div></div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Enhanced Rating & Review Feed -->
-    <section id="rate" class="py-24 px-6 reveal">
-        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
-            <!-- Review Form -->
-            <div class="glass p-8 md:p-10 rounded-[3rem] border-white/10 flex flex-col justify-between">
-                <div>
-                    <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Share Your Experience</h2>
-                    <p class="text-slate-400 mb-8">Help the DeepTide community grow by leaving your feedback.</p>
-                    
-                    <div class="mb-8">
-                        <label class="block text-sm font-bold text-indigo-400 mb-4 uppercase tracking-widest">Numerical Rating</label>
-                        <div class="flex flex-wrap gap-2" id="rating-container">
-                            <!-- Ratings generated via JS -->
+        <!-- Developer Beta / API Section -->
+        <section id="developer-beta" class="py-24 px-6 reveal">
+            <div class="max-w-4xl mx-auto glass p-12 rounded-[3rem] border-indigo-500/20 text-center relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-6">
+                    <span class="px-3 py-1 bg-amber-500/20 text-amber-500 text-[10px] font-black uppercase tracking-widest rounded-full border border-amber-500/30">Beta Access</span>
+                </div>
+                
+                <h2 class="text-4xl font-extrabold mb-6">XV Developer Portal</h2>
+                <p class="text-slate-400 mb-10 max-w-2xl mx-auto">
+                    Ready to build with XV? Generate a unique API key to start integrating the DeepTide Intelligence into your own applications.
+                </p>
+
+                <div class="max-w-md mx-auto space-y-6">
+                    <div id="key-display" class="hidden">
+                        <label class="block text-xs font-bold text-indigo-400 mb-2 uppercase tracking-widest text-left">Your Private API Key</label>
+                        <div class="flex gap-2">
+                            <div id="api-key-value" class="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-3 font-mono text-sm text-indigo-300 text-center select-all">
+                                XV-API-KEY-XXXXXXXXXX
+                            </div>
+                            <button onclick="copyKey()" class="px-4 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition">
+                                <i class="fa-solid fa-copy"></i>
+                            </button>
+                        </div>
+                        <p class="mt-4 text-[11px] text-slate-500">Keep this secret. Do not share your XV keys with anyone.</p>
+                    </div>
+
+                    <div id="key-placeholder" class="py-12 border-2 border-dashed border-white/5 rounded-2xl bg-white/2">
+                        <i class="fa-solid fa-key text-3xl text-slate-700 mb-4"></i>
+                        <p class="text-sm text-slate-500 mb-6">No active key found for your session.</p>
+                    </div>
+
+                    <button id="gen-key-btn" onclick="generateApiKey()" class="w-full py-4 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-400 border border-indigo-500/30 rounded-2xl font-bold transition-all flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Generate New API Key</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Enhanced Rating & Review Feed -->
+        <section id="rate" class="py-24 px-6 reveal">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Review Form -->
+                <div class="glass p-8 md:p-10 rounded-[3rem] border-white/10 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-extrabold mb-4">Share Your Experience</h2>
+                        <p class="text-slate-400 mb-8">Help the DeepTide community grow by leaving your feedback.</p>
+                        
+                        <div class="mb-8">
+                            <label class="block text-sm font-bold text-indigo-400 mb-4 uppercase tracking-widest">Numerical Rating</label>
+                            <div class="flex flex-wrap gap-2" id="rating-container">
+                                <!-- Ratings generated via JS -->
+                            </div>
+                        </div>
+
+                        <div class="mb-8">
+                            <label class="block text-sm font-bold text-indigo-400 mb-4 uppercase tracking-widest">Your Name</label>
+                            <input id="rev-name" type="text" placeholder="e.g. FutureCoder_12" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500 transition-colors text-white">
+                        </div>
+
+                        <div class="mb-8">
+                            <label class="block text-sm font-bold text-indigo-400 mb-4 uppercase tracking-widest">Some Words</label>
+                            <textarea id="rev-text" rows="4" placeholder="Tell us what you think of XV..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500 transition-colors text-white resize-none"></textarea>
                         </div>
                     </div>
 
-                    <div class="mb-8">
-                        <label class="block text-sm font-bold text-indigo-400 mb-4 uppercase tracking-widest">Your Name</label>
-                        <input id="rev-name" type="text" placeholder="e.g. FutureCoder_12" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500 transition-colors text-white">
-                    </div>
-
-                    <div class="mb-8">
-                        <label class="block text-sm font-bold text-indigo-400 mb-4 uppercase tracking-widest">Some Words</label>
-                        <textarea id="rev-text" rows="4" placeholder="Tell us what you think of XV..." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500 transition-colors text-white resize-none"></textarea>
-                    </div>
+                    <button id="post-btn" onclick="submitReview()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-500 rounded-2xl font-bold text-lg shadow-xl shadow-indigo-500/20 transition-all flex items-center justify-center gap-3 disabled:opacity-50">
+                        <span id="btn-content">Post Review <i class="fa-solid fa-paper-plane text-sm ml-2"></i></span>
+                    </button>
                 </div>
 
-                <button onclick="submitReview()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-500 rounded-2xl font-bold text-lg shadow-xl shadow-indigo-500/20 transition-all flex items-center justify-center gap-3">
-                    Post Review <i class="fa-solid fa-paper-plane text-sm"></i>
+                <!-- Review Feed -->
+                <div class="flex flex-col">
+                    <div class="flex justify-between items-center mb-6 px-4">
+                        <h3 class="text-xl font-bold">Community Feed</h3>
+                        <div class="text-xs text-slate-500 font-mono">LIVE UPDATES • 2026</div>
+                    </div>
+                    <div id="review-feed" class="flex-1 max-h-[600px] overflow-y-auto space-y-4 pr-2">
+                        <div class="flex flex-col items-center justify-center h-40 text-slate-500">
+                            <div class="loading-spinner mb-4"></div>
+                            <p>Syncing with DeepTide Cloud...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq" class="py-24 px-6 reveal">
+            <div class="max-w-3xl mx-auto">
+                <h2 class="text-center text-3xl font-bold mb-16">Common Questions</h2>
+                <div class="space-y-4">
+                    <details class="glass rounded-2xl group overflow-hidden">
+                        <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
+                            Is XV.ai safe for everyone?
+                            <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
+                        </summary>
+                        <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
+                            Yes! XV is built by DeepTide with strict safety protocols, ensuring all interactions are healthy, supportive, and age-appropriate for users under 18.
+                        </div>
+                    </details>
+                    <details class="glass rounded-2xl group overflow-hidden">
+                        <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
+                            Can XV really code full games?
+                            <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
+                        </summary>
+                        <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
+                            XV can generate logic, scripts, and structure for a wide variety of web-based games like platformers, puzzles, and RPGs.
+                        </div>
+                    </details>
+                    <details class="glass rounded-2xl group overflow-hidden">
+                        <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
+                            Does XV.ai help with schoolwork?
+                            <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
+                        </summary>
+                        <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
+                            Absolutely! XV is a great study buddy. It can explain complex math, help with science concepts, and even help you outline your essays (though you should always do your own writing!).
+                        </div>
+                    </details>
+                    <details class="glass rounded-2xl group overflow-hidden">
+                        <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
+                            Is my data private?
+                            <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
+                        </summary>
+                        <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
+                            DeepTide Labs prioritizes privacy. Your personal conversations are encrypted and we never sell your data to outside companies.
+                        </div>
+                    </details>
+                </details>
+            </div>
+        </section>
+
+        <!-- Community Shoutout Section -->
+        <section class="py-24 px-6 reveal">
+            <div class="max-w-4xl mx-auto glass rounded-[3rem] p-12 border-indigo-500/30 text-center relative overflow-hidden">
+                <!-- Background Decoration -->
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-indigo-600/20 blur-3xl rounded-full"></div>
+                
+                <div class="relative z-10">
+                    <div class="inline-block px-4 py-1.5 mb-6 text-xs font-bold tracking-widest text-white uppercase bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full">
+                        Community Spotlight
+                    </div>
+                    <h2 class="text-4xl font-extrabold mb-6">A Huge Shoutout to Alice!</h2>
+                    <p class="text-xl text-slate-300 mb-8 leading-relaxed max-w-2xl mx-auto">
+                        We want to celebrate our amazing friend Alice and her incredible project at 
+                        <a href="https://Alicesfantastics.com" target="_blank" class="text-indigo-400 font-bold hover:underline">Alicesfantastics.com</a>. 
+                        Alice is a visionary creator, and XV is keeping its circuits crossed hoping to be included in 
+                        <span class="text-white font-bold italic">Alice's Sandbox AI</span> soon!
+                    </p>
+                    <div class="flex items-center justify-center gap-4 text-slate-400">
+                        <div class="h-[1px] w-12 bg-slate-700"></div>
+                        <i class="fa-solid fa-heart text-rose-500 animate-pulse"></i>
+                        <div class="h-[1px] w-12 bg-slate-700"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-20 border-t border-slate-900 relative">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="flex flex-col md:flex-row justify-between items-start gap-12 mb-16">
+                    <div>
+                        <div class="text-2xl font-black text-white mb-4">XV<span class="text-indigo-500">.ai</span></div>
+                        <p class="text-slate-500 max-w-xs text-sm leading-relaxed">
+                            Built for the next generation of digital natives. Proudly developed by DeepTide Labs.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-16">
+                        <div>
+                            <h4 class="text-white font-bold mb-6 text-sm uppercase tracking-wider">Explore</h4>
+                            <ul class="space-y-4 text-slate-500 text-sm">
+                                <li><button onclick="switchToApp()" class="hover:text-indigo-400 text-left transition">Open App</button></li>
+                                <li><a href="#features" class="hover:text-indigo-400 transition">Features</a></li>
+                                <li><a href="#testimonials" class="hover:text-indigo-400 transition">Reviews</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="text-white font-bold mb-6 text-sm uppercase tracking-wider">Brand</h4>
+                            <ul class="space-y-4 text-slate-500 text-sm">
+                                <li><a href="#" class="hover:text-blue-400 transition font-bold text-slate-300 underline decoration-blue-500/50">DeepTide Labs</a></li>
+                                <li><a href="#" class="hover:text-indigo-400 transition text-[10px] bg-white/5 px-2 py-1 rounded">2026 Archive</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-8 border-t border-slate-900 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <div class="text-slate-600 text-[11px] font-medium tracking-wide uppercase">
+                        &copy; 2026 DEEPTIDE INC. SECURE & SAFE AI FOR ALL.
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <a href="#" class="text-slate-500 hover:text-white transition text-xl" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="#" class="text-slate-500 hover:text-white transition text-xl" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
+                        
+                        <div class="flex items-center gap-2 px-3 py-1.5 glass rounded-full hover:scale-105 transition-transform cursor-default border-white/5">
+                            <span class="rixie-logo-text text-xl select-none font-black">R</span>
+                            <span class="text-[9px] font-black text-white tracking-widest uppercase">Rixie</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ================= STREAMING_CHUNK: Preparing XV Web App Interface... ================= -->
+    <!-- ================= XV INTERACTIVE CHAT APP VIEW ================= -->
+    <div id="app-view" class="hidden fixed inset-0 z-50 bg-[#020617] flex flex-col h-screen overflow-hidden">
+        <!-- Dashboard Header -->
+        <header class="glass border-b border-white/10 px-6 py-4 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-4">
+                <button onclick="switchToLanding()" class="text-slate-400 hover:text-white transition mr-2 flex items-center gap-2 text-sm font-semibold">
+                    <i class="fa-solid fa-arrow-left"></i> Home
+                </button>
+                <div class="h-5 w-[1px] bg-slate-700"></div>
+                <div class="text-2xl font-extrabold tracking-tighter text-indigo-500">XV<span class="text-white">.ai</span> <span class="text-xs bg-indigo-500/20 text-indigo-300 font-bold px-2 py-0.5 rounded-full ml-2">App</span></div>
+            </div>
+            <!-- Puter Account Linking Integration -->
+            <div class="flex items-center gap-3">
+                <div id="puter-account-badge" class="flex items-center gap-2 text-xs bg-indigo-500/10 px-3 py-1.5 rounded-full border border-indigo-500/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-500" id="puter-status-dot"></span>
+                    <span id="puter-username" class="text-slate-300 font-medium">Not Connected</span>
+                </div>
+                <button id="puter-auth-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-600/10 flex items-center gap-2">
+                    <i class="fa-solid fa-link"></i> Link Puter Account
                 </button>
             </div>
+        </header>
 
-            <!-- Review Feed -->
-            <div class="flex flex-col">
-                <div class="flex justify-between items-center mb-6 px-4">
-                    <h3 class="text-xl font-bold">Community Feed</h3>
-                    <div class="text-xs text-slate-500 font-mono">LIVE UPDATES • 2026</div>
+        <div class="flex-1 flex overflow-hidden">
+            <!-- Left Sidebar (Chat Rooms) -->
+            <aside class="w-80 glass border-r border-white/10 flex flex-col shrink-0 h-full">
+                <!-- Navigation Tabs inside Sidebar -->
+                <div class="flex border-b border-white/10">
+                    <button id="tab-chats" onclick="switchAppTab('chats')" class="flex-1 py-3 text-xs font-bold tracking-wider uppercase border-b-2 border-indigo-500 text-white transition-all">
+                        Chats
+                    </button>
+                    <button id="tab-forge" onclick="switchAppTab('forge')" class="flex-1 py-3 text-xs font-bold tracking-wider uppercase border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-cube text-indigo-400 text-[10px]"></i> AI Forge
+                    </button>
                 </div>
-                <div id="review-feed" class="flex-1 max-h-[600px] overflow-y-auto space-y-4 pr-2">
-                    <!-- Initial Reviews -->
-                    <div class="glass p-6 rounded-2xl border-white/5">
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="font-bold text-white">Sam_Tech</span>
-                            <span class="text-indigo-400 font-black px-2 py-1 bg-indigo-400/10 rounded-lg text-xs">10/10</span>
-                        </div>
-                        <p class="text-slate-400 text-sm leading-relaxed">XV is literally my best friend now. It helped me debug my python homework in like 5 minutes.</p>
+
+                <!-- Chat Sidebar View -->
+                <div id="sidebar-chats-container" class="flex-1 flex flex-col overflow-hidden">
+                    <div class="p-4 border-b border-white/10">
+                        <button id="start-new-chat-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-indigo-600/15 flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-solid fa-plus text-xs"></i> Start New Chat
+                        </button>
                     </div>
-                    <div class="glass p-6 rounded-2xl border-white/5">
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="font-bold text-white">DaisyGamer</span>
-                            <span class="text-indigo-400 font-black px-2 py-1 bg-indigo-400/10 rounded-lg text-xs">9/10</span>
-                        </div>
-                        <p class="text-slate-400 text-sm leading-relaxed">The personality is so cool! Love how Rixie and DeepTide handled the UI. Very clean.</p>
+                    <!-- Chat Rooms List -->
+                    <div class="flex-1 overflow-y-auto p-3 space-y-2 custom-scroll" id="chat-rooms-list">
+                        <!-- Dynamic chat rooms go here -->
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- FAQ -->
-    <section id="faq" class="py-24 px-6 reveal">
-        <div class="max-w-3xl mx-auto">
-            <h2 class="text-center text-3xl font-bold mb-16">Common Questions</h2>
-            <div class="space-y-4">
-                <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
-                        Is XV.ai safe for everyone?
-                        <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
-                    </summary>
-                    <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
-                        Yes! XV is built by DeepTide with strict safety protocols, ensuring all interactions are healthy, supportive, and age-appropriate for users under 18.
+                <!-- Forge Sidebar View (My Built Custom AIs) -->
+                <div id="sidebar-forge-container" class="hidden flex-1 flex flex-col overflow-hidden">
+                    <div class="p-4 border-b border-white/10">
+                        <button onclick="openNewAIForge()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-solid fa-cube text-xs animate-spin-slow"></i> Build Custom AI
+                        </button>
                     </div>
-                </details>
-                <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
-                        Can XV really code full games?
-                        <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
-                    </summary>
-                    <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
-                        XV can generate logic, scripts, and structure for a wide variety of web-based games like platformers, puzzles, and RPGs.
+                    <!-- Custom AI List -->
+                    <div class="flex-1 overflow-y-auto p-3 space-y-2 custom-scroll" id="custom-ai-list">
+                        <!-- Custom AIs dynamically load here -->
                     </div>
-                </details>
-                <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
-                        Does XV.ai help with schoolwork?
-                        <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
-                    </summary>
-                    <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
-                        Absolutely! XV is a great study buddy. It can explain complex math, help with science concepts, and even help you outline your essays (though you should always do your own writing!).
-                    </div>
-                </details>
-                <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
-                        Is my data private?
-                        <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
-                    </summary>
-                    <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
-                        DeepTide Labs prioritizes privacy. Your personal conversations are encrypted and we never sell your data to outside companies.
-                    </div>
-                </details>
-                <details class="glass rounded-2xl group overflow-hidden">
-                    <summary class="p-6 cursor-pointer flex justify-between items-center font-bold text-slate-200 hover:bg-white/5 transition-colors">
-                        What should I do if XV gives a wrong answer?
-                        <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition-transform"></i>
-                    </summary>
-                    <div class="p-6 pt-0 text-slate-400 border-t border-white/5 bg-white/2">
-                        AI can sometimes make mistakes! If you spot an error, you can let XV know in the chat so it can learn, or use the feedback tool in the app to notify the DeepTide team.
-                    </div>
-                </details>
-            </div>
-        </div>
-    </section>
+                </div>
 
-    <!-- Community Shoutout Section -->
-    <section class="py-24 px-6 reveal">
-        <div class="max-w-4xl mx-auto glass rounded-[3rem] p-12 border-indigo-500/30 text-center relative overflow-hidden">
-            <!-- Background Decoration -->
-            <div class="absolute -top-10 -right-10 w-40 h-40 bg-indigo-600/20 blur-3xl rounded-full"></div>
+                <!-- Developer Beta Key Widget inside App -->
+                <div class="p-4 border-t border-white/10 bg-slate-900/40">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-black uppercase text-indigo-400 tracking-wider">Your Developer Session</span>
+                    </div>
+                    <div id="sidebar-api-key" class="text-xs font-mono text-slate-400 truncate bg-black/30 p-2.5 rounded-lg border border-white/5 flex items-center justify-between">
+                        <span id="sidebar-key-val">No API Key Generated</span>
+                        <button onclick="location.href='#developer-beta'; switchToLanding();" class="text-[10px] bg-indigo-500/10 text-indigo-300 px-2 py-1 rounded hover:bg-indigo-500/20 transition ml-2">Manage</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Panel (Alternates between Chat Arena and AI Forge Workshop) -->
+            <main class="flex-1 flex flex-col bg-slate-950/40 h-full relative">
+                
+                <!-- 1. CHAT ARENA SCREEN -->
+                <div id="chat-arena-screen" class="flex-1 flex flex-col h-full overflow-hidden">
+                    <!-- Chat Window Header -->
+                    <div class="px-6 py-3 border-b border-white/5 bg-slate-900/30 flex justify-between items-center shrink-0">
+                        <div>
+                            <h4 id="active-room-title" class="font-bold text-white text-sm">Select or start a chat</h4>
+                            <p id="active-room-subtitle" class="text-xs text-indigo-400">Powered by Puter.js models</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="model-selector" class="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 outline-none focus:border-indigo-500 transition">
+                                <optgroup label="Gemini AI (Built-in)" class="bg-slate-950">
+                                    <option value="gemini-3-flash-preview" class="bg-slate-950">Gemini 3 Flash (AI Engine)</option>
+                                    <option value="imagen-4.0-generate-001" class="bg-slate-950">Imagen 4.0 (AI Image Maker)</option>
+                                </optgroup>
+                                <optgroup label="Puter.js Engine" class="bg-slate-950">
+                                    <option value="openai/gpt-4o-mini" class="bg-slate-950">XV-Turbo (gpt-4o-mini)</option>
+                                    <option value="openai/gpt-4o" class="bg-slate-950">XV-Ultra (gpt-4o)</option>
+                                    <option value="anthropic/claude-3-5-sonnet" class="bg-slate-950">XV-Creative (claude-3-5-sonnet)</option>
+                                </optgroup>
+                                <optgroup label="My Custom Forge AIs" id="custom-models-group" class="bg-slate-950">
+                                    <!-- Dynamic custom AIs loaded -->
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Helper Sign-In Popup Blocked Banner -->
+                    <div id="popup-warning-banner" class="hidden mx-6 mt-4 p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-in shrink-0">
+                        <div class="flex items-center gap-3 text-left">
+                            <div class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+                                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-amber-400 text-sm">Browser Popup Blocked</h5>
+                                <p class="text-xs text-slate-400 leading-normal">Your browser's safety policy blocked the Puter.js login popup. Click the popup-blocker icon in the address bar to "Always allow popups", or try opening this page directly in a dedicated browser tab.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                            <button onclick="dismissPopupWarning()" class="w-full sm:w-auto px-4 py-2 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold rounded-xl transition">Dismiss</button>
+                        </div>
+                    </div>
+
+                    <!-- Chat History container -->
+                    <div id="chat-message-container" class="flex-1 overflow-y-auto p-6 space-y-4 custom-scroll">
+                        <!-- Empty State / Chat Guide -->
+                        <div id="chat-empty-state" class="flex flex-col items-center justify-center h-full text-center max-w-md mx-auto">
+                            <div class="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center border border-indigo-500/20 mb-6 animate-pulse">
+                                <i class="fa-solid fa-wand-magic-sparkles text-2xl text-indigo-400"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2 text-white">Your Universal Assistant</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed">
+                                Start a new chat to begin coding games, solving homework, generating images with Gemini/Imagen, or testing custom forge AIs!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input Frame -->
+                    <div class="p-4 border-t border-white/10 bg-slate-900/30 shrink-0">
+                        <form id="chat-form" class="max-w-4xl mx-auto flex gap-3" onsubmit="handleChatSubmit(event)">
+                            <input id="chat-input" type="text" placeholder="Type a message to XV..." class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-5 py-4 outline-none focus:border-indigo-500 text-white transition-colors animate-pulse" disabled>
+                            <button id="chat-send-btn" type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-4 rounded-2xl font-bold transition-all shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 disabled:opacity-50" disabled>
+                                <i class="fa-solid fa-paper-plane text-sm"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 2. AI FORGE WORKSHOP PANEL -->
+                <div id="ai-forge-screen" class="hidden flex-1 overflow-y-auto p-12 custom-scroll flex flex-col items-center">
+                    <div class="max-w-3xl w-full">
+                        <div class="flex items-center gap-4 mb-8">
+                            <div class="w-14 h-14 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/25">
+                                <i class="fa-solid fa-cube text-white text-2xl animate-spin-slow"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-3xl font-extrabold text-white tracking-tight">AI Forge Sandbox</h2>
+                                <p class="text-sm text-indigo-400">Assemble and mint fully standalone custom AIs with unique configurations and API keys.</p>
+                            </div>
+                        </div>
+
+                        <!-- Forge Creation Form -->
+                        <div class="glass p-8 rounded-[2.5rem] border-white/10 space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-400 mb-3 uppercase tracking-widest">AI Companion Name</label>
+                                    <input id="forge-name" type="text" placeholder="e.g. PhysicsMentor" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500 transition-colors text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-400 mb-3 uppercase tracking-widest">Base Engine Model</label>
+                                    <select id="forge-engine" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500 text-slate-300 transition-colors">
+                                        <option value="gemini-3-flash-preview" class="bg-slate-950">Gemini 3 Flash (Recommended)</option>
+                                        <option value="openai/gpt-4o-mini" class="bg-slate-950">XV-Turbo (gpt-4o-mini)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-indigo-400 mb-3 uppercase tracking-widest">Personality / System Instruction</label>
+                                <textarea id="forge-prompt" rows="5" placeholder="Define exactly how your custom AI behaves, talks, and processes queries. E.g., 'You are a sarcastic physics professor who speaks solely in short formulas...'" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500 transition-colors text-white resize-none"></textarea>
+                            </div>
+
+                            <button id="forge-mint-btn" onclick="mintCustomAI()" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-lg rounded-2xl shadow-xl shadow-indigo-600/20 transition-all flex items-center justify-center gap-3">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Mint AI & Generate Developer Key</span>
+                            </button>
+                        </div>
+
+                        <!-- Success Deployment Display -->
+                        <div id="forge-success-panel" class="hidden mt-8 glass p-8 rounded-[2.5rem] border-emerald-500/30 bg-emerald-500/5 animate-fade-in">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-emerald-500/10 rounded-full flex items-center justify-center border border-emerald-500/30 text-emerald-400 shrink-0">
+                                    <i class="fa-solid fa-circle-check text-xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="text-xl font-bold text-white mb-2">AI Successfully Deployed!</h4>
+                                    <p class="text-sm text-slate-400 leading-relaxed mb-6">Your custom AI was registered in the DeepTide ecosystem. The dedicated developer key mapped to this specific assistant configuration is ready to use.</p>
+                                    
+                                    <div class="space-y-4 bg-black/40 p-6 rounded-2xl border border-white/5 font-mono text-xs">
+                                        <div>
+                                            <span class="text-indigo-400 font-bold">MAPPED API KEY:</span>
+                                            <div class="flex items-center gap-2 mt-1">
+                                                <span id="minted-key-val" class="text-emerald-300 font-bold select-all">XV-API-KEY-0000000000</span>
+                                                <button onclick="copyMintedKey()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-copy"></i></button>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="text-indigo-400 font-bold">CURL TEST ENDPOINT:</span>
+                                            <div class="mt-1 text-slate-400 break-all select-all">
+                                                curl -H "Authorization: Bearer <span id="minted-key-label" class="text-emerald-300">XV-API-KEY-0000000000</span>" -d '{"prompt": "Hello"}' https://deeptide.ai/api/v1/xv-forge
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ================= STREAMING_CHUNK: Integrating Firebase Real-time Synchronization... ================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'xvai-landing-2026';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        let currentUser = null;
+        let selectedValue = null;
+        let chatRooms = [];
+        let activeRoomId = null;
+        let customAIs = [];
+        let isThinking = false; // Tracks if XV is currently compiling a response
+
+        // ESM Scope Safe Notification Toast Function
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if (toast) {
+                toast.innerText = message;
+                toast.className = "show";
+                setTimeout(() => { 
+                    toast.className = toast.className.replace("show", ""); 
+                }, 3000);
+            }
+        }
+        window.showToast = showToast;
+
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error("Auth failed", err);
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+                loadReviews();
+                loadApiKey();
+                loadChatRooms();
+                loadCustomAIs();
+            }
+        });
+
+        initAuth();
+
+        // Switch View Utilities
+        window.switchToApp = function() {
+            document.getElementById('landing-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            checkPuterAuthStatus();
+        };
+
+        window.switchToLanding = function() {
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('landing-view').classList.remove('hidden');
+            document.body.style.overflow = 'auto';
+        };
+
+        // Puter.js Account Linking & AI Integration
+        window.checkPuterAuthStatus = async function() {
+            const isPuterSignedIn = puter.auth.isSignedIn();
+            const dot = document.getElementById('puter-status-dot');
+            const username = document.getElementById('puter-username');
+            const authBtn = document.getElementById('puter-auth-btn');
+
+            if (isPuterSignedIn) {
+                try {
+                    const user = await puter.auth.getUser();
+                    dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                    username.innerText = user.username || "Connected";
+                    authBtn.innerHTML = `<i class="fa-solid fa-unlink"></i> Unlink Puter`;
+                } catch (e) {
+                    console.error("Puter Auth GetUser Error:", e);
+                }
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-slate-500";
+                username.innerText = "Not Connected";
+                authBtn.innerHTML = `<i class="fa-solid fa-link"></i> Link Puter Account`;
+            }
+        };
+
+        async function linkPuterAccount() {
+            try {
+                document.getElementById('popup-warning-banner').classList.add('hidden');
+                await puter.auth.signIn();
+                showToast("Your Puter account has been successfully linked!");
+                checkPuterAuthStatus();
+            } catch (err) {
+                console.error("Puter sign-in failed", err);
+                if (err.error === 'popup_blocked') {
+                    showToast("Sign-in popup blocked. See instructions on your screen!");
+                    document.getElementById('popup-warning-banner').classList.remove('hidden');
+                } else if (err.error === 'auth_window_closed') {
+                    showToast("Puter linking window closed.");
+                } else {
+                    showToast("Could not link Puter Account.");
+                }
+            }
+        }
+
+        async function unlinkPuterAccount() {
+            puter.auth.signOut();
+            showToast("Your Puter account was unlinked.");
+            checkPuterAuthStatus();
+        }
+
+        // Direct programmatic Event binding to respect modern Browser "User Gesture Activation" trust tokens
+        const puterAuthBtn = document.getElementById('puter-auth-btn');
+        if (puterAuthBtn) {
+            puterAuthBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                if (puter.auth.isSignedIn()) {
+                    await unlinkPuterAccount();
+                } else {
+                    await linkPuterAccount();
+                }
+            });
+        }
+
+        window.dismissPopupWarning = function() {
+            document.getElementById('popup-warning-banner').classList.add('hidden');
+        };
+
+        // Real-time Chat Rooms List via Firestore
+        function loadChatRooms() {
+            if (!currentUser) return;
+            const chatRoomsCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms');
             
-            <div class="relative z-10">
-                <div class="inline-block px-4 py-1.5 mb-6 text-xs font-bold tracking-widest text-white uppercase bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full">
-                    Community Spotlight
-                </div>
-                <h2 class="text-4xl font-extrabold mb-6">A Huge Shoutout to Alice!</h2>
-                <p class="text-xl text-slate-300 mb-8 leading-relaxed max-w-2xl mx-auto">
-                    We want to celebrate our amazing friend Alice and her incredible project at 
-                    <a href="https://Alicesfantastic.com" target="_blank" class="text-indigo-400 font-bold hover:underline">Alicesfantastics.com</a>. 
-                    Alice is a visionary creator, and XV is keeping its circuits crossed hoping to be included in 
-                    <span class="text-white font-bold italic">Alice's Sandbox AI</span> soon!
-                </p>
-                <div class="flex items-center justify-center gap-4 text-slate-400">
-                    <div class="h-[1px] w-12 bg-slate-700"></div>
-                    <i class="fa-solid fa-heart text-rose-500 animate-pulse"></i>
-                    <div class="h-[1px] w-12 bg-slate-700"></div>
-                </div>
-            </div>
-        </div>
-    </section>
+            onSnapshot(chatRoomsCol, (snapshot) => {
+                chatRooms = [];
+                snapshot.forEach(doc => {
+                    chatRooms.push({ id: doc.id, ...doc.data() });
+                });
 
-    <!-- Footer -->
-    <footer class="py-20 border-t border-slate-900 relative">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="flex flex-col md:flex-row justify-between items-start gap-12 mb-16">
-                <div>
-                    <div class="text-2xl font-black text-white mb-4">XV<span class="text-indigo-500">.ai</span></div>
-                    <p class="text-slate-500 max-w-xs text-sm leading-relaxed">
-                        Built for the next generation of digital natives. Proudly developed by DeepTide Labs.
-                    </p>
-                </div>
-                <div class="grid grid-cols-2 gap-16">
-                    <div>
-                        <h4 class="text-white font-bold mb-6 text-sm uppercase tracking-wider">Explore</h4>
-                        <ul class="space-y-4 text-slate-500 text-sm">
-                            <li><a href="https://xvai.zapier.app" target="_blank" class="hover:text-indigo-400 transition">Open App</a></li>
-                            <li><a href="#features" class="hover:text-indigo-400 transition">Features</a></li>
-                            <li><a href="#testimonials" class="hover:text-indigo-400 transition">Reviews</a></li>
-                        </ul>
+                // Sort rooms in memory
+                chatRooms.sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+                renderChatRoomsList();
+
+                // Dynamically refresh active chat window when database updates with AI response
+                if (activeRoomId) {
+                    const activeRoom = chatRooms.find(r => r.id === activeRoomId);
+                    if (activeRoom) {
+                        document.getElementById('active-room-title').innerText = activeRoom.title || "New Chat Room";
+                        renderMessages(activeRoom.messages || []);
+                    }
+                }
+            }, (error) => {
+                console.error("Error loading chat rooms", error);
+            });
+        }
+
+        async function startNewChatRoom() {
+            if (!currentUser) return;
+            const title = "New Chat Room";
+            try {
+                const docRef = await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms'), {
+                    title: title,
+                    messages: [],
+                    updatedAt: serverTimestamp()
+                });
+                activeRoomId = docRef.id;
+                showToast("Chat Room Created!");
+                selectChatRoom(activeRoomId);
+            } catch (err) {
+                console.error("Error creating chat room:", err);
+            }
+        }
+
+        // Bind new chat button directly
+        document.getElementById('start-new-chat-btn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            await startNewChatRoom();
+        });
+
+        function renderChatRoomsList() {
+            const listEl = document.getElementById('chat-rooms-list');
+            listEl.innerHTML = '';
+            
+            if (chatRooms.length === 0) {
+                listEl.innerHTML = '<div class="text-center text-xs text-slate-500 py-6">No chat sessions.</div>';
+                return;
+            }
+
+            chatRooms.forEach(room => {
+                const isActive = room.id === activeRoomId;
+                const roomDiv = document.createElement('div');
+                roomDiv.className = `group flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${
+                    isActive ? 'bg-indigo-600/25 border border-indigo-500/30' : 'hover:bg-white/5 border border-transparent'
+                }`;
+                roomDiv.onclick = () => selectChatRoom(room.id);
+                
+                roomDiv.innerHTML = `
+                    <div class="flex items-center gap-2.5 truncate">
+                        <i class="fa-comments fa-solid text-xs ${isActive ? 'text-indigo-400' : 'text-slate-500'}"></i>
+                        <span class="text-xs font-semibold ${isActive ? 'text-white' : 'text-slate-300'} truncate">${room.title || "New Chat Room"}</span>
                     </div>
-                    <div>
-                        <h4 class="text-white font-bold mb-6 text-sm uppercase tracking-wider">Brand</h4>
-                        <ul class="space-y-4 text-slate-500 text-sm">
-                            <li><a href="#" class="hover:text-blue-400 transition font-bold text-slate-300 underline decoration-blue-500/50">DeepTide Labs</a></li>
-                            <li><a href="#" class="hover:text-indigo-400 transition text-[10px] bg-white/5 px-2 py-1 rounded">2026 Archive</a></li>
-                        </ul>
+                    <button onclick="event.stopPropagation(); deleteChatRoom('${room.id}')" class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 transition ml-2">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                `;
+                listEl.appendChild(roomDiv);
+            });
+        }
+
+        window.selectChatRoom = async function(roomId) {
+            activeRoomId = roomId;
+            renderChatRoomsList();
+            
+            const activeRoom = chatRooms.find(r => r.id === roomId);
+            if (!activeRoom) return;
+
+            // Make sure Chat screen is open
+            switchAppTab('chats');
+
+            // Update Active Header
+            document.getElementById('active-room-title').innerText = activeRoom.title || "New Chat Room";
+            document.getElementById('active-room-subtitle').innerText = `Syncing conversation with DeepTide...`;
+
+            // Enable inputs
+            document.getElementById('chat-input').disabled = false;
+            document.getElementById('chat-send-btn').disabled = false;
+            const emptyState = document.getElementById('chat-empty-state');
+            if (emptyState) emptyState.className = "hidden";
+
+            // Render Messages
+            renderMessages(activeRoom.messages || []);
+        };
+
+        window.deleteChatRoom = async function(roomId) {
+            if (!currentUser) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms', roomId));
+                if (activeRoomId === roomId) {
+                    activeRoomId = null;
+                    document.getElementById('chat-input').disabled = true;
+                    document.getElementById('chat-send-btn').disabled = true;
+                    document.getElementById('chat-message-container').innerHTML = `
+                        <div id="chat-empty-state" class="flex flex-col items-center justify-center h-full text-center max-w-md mx-auto">
+                            <div class="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center border border-indigo-500/20 mb-6 animate-pulse">
+                                <i class="fa-solid fa-wand-magic-sparkles text-2xl text-indigo-400"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2 text-white">Your Universal Assistant</h3>
+                            <p class="text-sm text-slate-400 leading-relaxed">
+                                Start a new chat to begin coding games, solving homework, or testing custom forge AIs!
+                            </p>
+                        </div>
+                    `;
+                    document.getElementById('active-room-title').innerText = "Select or start a chat";
+                    document.getElementById('active-room-subtitle').innerText = "Powered by Puter.js models";
+                }
+                showToast("Chat Room deleted.");
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        function renderMessages(messages) {
+            const container = document.getElementById('chat-message-container');
+            container.innerHTML = '';
+
+            if (messages.length === 0 && !isThinking) {
+                container.innerHTML = `
+                    <div class="text-center py-20 text-slate-500 text-xs">
+                        <p>This room is empty. Type a message to start conversing with XV!</p>
+                    </div>`;
+                return;
+            }
+
+            messages.forEach(msg => {
+                const isUser = msg.role === 'user';
+                const msgBox = document.createElement('div');
+                msgBox.className = `flex ${isUser ? 'justify-end' : 'justify-start'} w-full animate-fade-in`;
+                
+                // Render images cleanly if it contains generated image payload
+                let contentHTML = `<p class="whitespace-pre-line">${msg.content}</p>`;
+                if (msg.image) {
+                    contentHTML = `
+                        <div class="space-y-3">
+                            <p class="text-slate-400 text-xs italic">Generated by Imagen 4.0 Art Sandbox</p>
+                            <img src="${msg.image}" alt="Generated AI Art" class="rounded-xl w-full max-w-md object-cover border border-white/10 hover:scale-[1.02] transition-transform duration-300 shadow-xl" />
+                            <p class="whitespace-pre-line text-xs font-bold text-slate-300">Prompt: "${msg.content}"</p>
+                        </div>
+                    `;
+                }
+                
+                msgBox.innerHTML = `
+                    <div class="max-w-[70%] p-4 rounded-2xl text-sm leading-relaxed ${
+                        isUser 
+                        ? 'bg-indigo-600 text-white rounded-tr-none' 
+                        : 'glass border border-white/10 text-slate-200 rounded-tl-none'
+                    }">
+                        <div class="text-[10px] font-bold uppercase tracking-wider mb-1 ${isUser ? 'text-indigo-200' : 'text-slate-400'}">
+                            ${isUser ? 'You' : (msg.aiName || 'XV Companion')}
+                        </div>
+                        ${contentHTML}
                     </div>
-                </div>
-            </div>
-            <div class="pt-8 border-t border-slate-900 flex flex-col sm:flex-row justify-between items-center gap-4">
-                <div class="text-slate-600 text-[11px] font-medium tracking-wide uppercase">
-                    &copy; 2026 DEEPTIDE INC. SECURE & SAFE AI FOR ALL.
-                </div>
-                <div class="flex items-center gap-6">
-                    <a href="#" class="text-slate-500 hover:text-white transition text-xl" aria-label="X (Twitter)"><i class="fa-brands fa-x-twitter"></i></a>
-                    <a href="#" class="text-slate-500 hover:text-white transition text-xl" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
+                `;
+                container.appendChild(msgBox);
+            });
+
+            // Dynamically append beautiful animated thinking bubbles when XV is preparing a reply
+            if (isThinking) {
+                const thinkingBox = document.createElement('div');
+                thinkingBox.className = "flex justify-start w-full animate-fade-in";
+                thinkingBox.innerHTML = `
+                    <div class="max-w-[70%] p-4 rounded-2xl text-sm leading-relaxed glass border border-white/10 text-slate-400 rounded-tl-none flex items-center gap-3">
+                        <div class="flex gap-1.5 items-center justify-center py-1">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-bounce" style="animation-delay: 0ms"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-bounce" style="animation-delay: 150ms"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-bounce" style="animation-delay: 300ms"></span>
+                        </div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400/80">XV is compiling answer...</span>
+                    </div>
+                `;
+                container.appendChild(thinkingBox);
+            }
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Integrated AI Models Engine (Supports Puter, Gemini Text, Imagen 4.0 Art)
+        window.handleChatSubmit = async function(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('chat-input');
+            const userText = inputEl.value.trim();
+            if (!userText || !activeRoomId || !currentUser) return;
+
+            // Reset Input
+            inputEl.value = '';
+
+            const activeRoom = chatRooms.find(r => r.id === activeRoomId);
+            if (!activeRoom) return;
+
+            const selectedModel = document.getElementById('model-selector').value;
+            const updatedMessages = [...(activeRoom.messages || []), { role: 'user', content: userText }];
+            
+            isThinking = true;
+            renderMessages(updatedMessages);
+
+            // Compute fallback safe title
+            const currentTitle = activeRoom.title || "New Chat Room";
+            const newTitle = currentTitle === "New Chat Room" ? userText.substring(0, 30) : currentTitle;
+
+            // Update Cloud Room with user's message
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms', activeRoomId), {
+                    title: newTitle,
+                    messages: updatedMessages,
+                    updatedAt: serverTimestamp()
+                });
+            } catch (err) {
+                console.error("Firestore Save Error:", err);
+            }
+
+            let aiResponseContent = "";
+            let generatedImageBase64 = null;
+            let aiName = "XV Companion";
+
+            try {
+                // Determine which generator to use
+                if (selectedModel === 'imagen-4.0-generate-001') {
+                    // Gemini Art generation (Imagen 4.0 API)
+                    const payload = { instances: [{ prompt: userText }], parameters: { "sampleCount": 1 } };
+                    const apiKey = ""; // Left empty so Canvas handles injection
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
                     
-                    <div class="flex items-center gap-2 px-3 py-1.5 glass rounded-full hover:scale-105 transition-transform cursor-default border-white/5">
-                        <span class="rixie-logo-text text-xl select-none font-black">R</span>
-                        <span class="text-[9px] font-black text-white tracking-widest uppercase">Rixie</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </footer>
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    const result = await response.json();
+                    if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
+                        generatedImageBase64 = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                        aiResponseContent = userText; // Use user text as the prompt confirmation
+                    } else {
+                        aiResponseContent = "Art sandbox was unable to render the request. Please modify your creative prompt.";
+                    }
+                    
+                } else if (selectedModel === 'gemini-3-flash-preview') {
+                    // Gemini Text generation (Gemini Flash API)
+                    const contents = updatedMessages.map(m => ({
+                        role: m.role === 'assistant' ? 'model' : 'user',
+                        parts: [{ text: m.content }]
+                    }));
+                    
+                    const payload = { contents };
+                    const apiKey = "";
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                    
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        aiResponseContent = candidate.content.parts[0].text;
+                    } else {
+                        aiResponseContent = "Gemini was unable to complete the response sequence.";
+                    }
+                    aiName = "Gemini Flash";
 
-    <script>
-        // Init Ratings
+                } else if (selectedModel.startsWith('forge-')) {
+                    // User Custom Forge AI (Runs Gemini with configured System Prompt)
+                    const forgeId = selectedModel.replace('forge-', '');
+                    const customAI = customAIs.find(ai => ai.id === forgeId);
+                    
+                    if (customAI) {
+                        const contents = updatedMessages.map(m => ({
+                            role: m.role === 'assistant' ? 'model' : 'user',
+                            parts: [{ text: m.content }]
+                        }));
+                        
+                        const payload = {
+                            contents,
+                            systemInstruction: {
+                                parts: [{ text: customAI.prompt }]
+                            }
+                        };
+                        const apiKey = "";
+                        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                        
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        
+                        const result = await response.json();
+                        const candidate = result.candidates?.[0];
+                        if (candidate && candidate.content?.parts?.[0]?.text) {
+                            aiResponseContent = candidate.content.parts[0].text;
+                        } else {
+                            aiResponseContent = `Forge connection failed.`;
+                        }
+                        aiName = customAI.name;
+                    } else {
+                        aiResponseContent = "Custom AI model not found in forge.";
+                    }
+
+                } else {
+                    // Puter.js standard models
+                    const response = await puter.ai.chat(updatedMessages, { model: selectedModel });
+                    aiResponseContent = typeof response === 'string' ? response : (response.message?.content || JSON.stringify(response));
+                    aiName = selectedModel.includes('gpt') ? "XV-Turbo" : "XV-Creative";
+                }
+
+                // Add the response to messages
+                const assistantMessage = { 
+                    role: 'assistant', 
+                    content: aiResponseContent, 
+                    aiName: aiName 
+                };
+                if (generatedImageBase64) {
+                    assistantMessage.image = generatedImageBase64;
+                }
+
+                const finalMessages = [...updatedMessages, assistantMessage];
+                
+                await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms', activeRoomId), {
+                    messages: finalMessages,
+                    updatedAt: serverTimestamp()
+                });
+
+            } catch (err) {
+                console.error("AI Generation Error:", err);
+                const finalMessages = [...updatedMessages, { 
+                    role: 'assistant', 
+                    content: "An error occurred compiling the response. Check API linking parameters.", 
+                    aiName: "XV Guardian" 
+                }];
+                await updateDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'chatRooms', activeRoomId), {
+                    messages: finalMessages,
+                    updatedAt: serverTimestamp()
+                });
+            } finally {
+                isThinking = false;
+                const refreshedRoom = chatRooms.find(r => r.id === activeRoomId);
+                if (refreshedRoom) {
+                    renderMessages(refreshedRoom.messages || []);
+                }
+            }
+        };
+
+        // Custom AI Forge Sandbox Deployment Logic
+        function loadCustomAIs() {
+            if (!currentUser) return;
+            const customAIsCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'customAIs');
+            
+            onSnapshot(customAIsCol, (snapshot) => {
+                customAIs = [];
+                snapshot.forEach(doc => {
+                    customAIs.push({ id: doc.id, ...doc.data() });
+                });
+                renderCustomAIsList();
+                updateModelSelectorDropdown();
+            });
+        }
+
+        window.mintCustomAI = async function() {
+            if (!currentUser) {
+                showToast("Signing you in...");
+                return;
+            }
+
+            const nameEl = document.getElementById('forge-name');
+            const promptEl = document.getElementById('forge-prompt');
+            const engineEl = document.getElementById('forge-engine');
+            const mintBtn = document.getElementById('forge-mint-btn');
+
+            const name = nameEl.value.trim();
+            const prompt = promptEl.value.trim();
+            const engine = engineEl.value;
+
+            if (!name || !prompt) {
+                showToast("Please fill out all Forge parameters!");
+                return;
+            }
+
+            try {
+                mintBtn.disabled = true;
+                mintBtn.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin"></i> Deploying Matrix...';
+
+                // Mint API Key
+                const randomDigits = Math.floor(1000000000 + Math.random() * 9000000000);
+                const generatedKey = `XV-API-KEY-${randomDigits}`;
+
+                // Deploy to Cloud Firestore
+                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'customAIs'), {
+                    name,
+                    prompt,
+                    engine,
+                    apiKey: generatedKey,
+                    createdAt: serverTimestamp()
+                });
+
+                // Display success
+                document.getElementById('minted-key-val').innerText = generatedKey;
+                document.getElementById('minted-key-label').innerText = generatedKey;
+                document.getElementById('forge-success-panel').classList.remove('hidden');
+
+                showToast("AI Custom Companion Successfully Minted!");
+
+                // Reset Fields
+                nameEl.value = '';
+                promptEl.value = '';
+
+            } catch (err) {
+                console.error(err);
+                showToast("Forge Matrix deployment failed.");
+            } finally {
+                mintBtn.disabled = false;
+                mintBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>Mint AI & Generate Developer Key</span>';
+            }
+        };
+
+        function renderCustomAIsList() {
+            const container = document.getElementById('custom-ai-list');
+            container.innerHTML = '';
+
+            if (customAIs.length === 0) {
+                container.innerHTML = '<div class="text-center text-xs text-slate-500 py-6">No custom Forge AIs assembled yet.</div>';
+                return;
+            }
+
+            customAIs.forEach(ai => {
+                const aiDiv = document.createElement('div');
+                aiDiv.className = "flex items-center justify-between p-3.5 glass border border-white/5 rounded-2xl hover:border-indigo-500/30 transition-all";
+                aiDiv.innerHTML = `
+                    <div class="truncate mr-2">
+                        <h5 class="text-xs font-bold text-white truncate">${ai.name}</h5>
+                        <p class="text-[9px] text-slate-500 font-mono truncate">${ai.apiKey.substring(0, 15)}...</p>
+                    </div>
+                    <button onclick="event.stopPropagation(); deleteCustomAI('${ai.id}')" class="text-slate-500 hover:text-rose-400 transition shrink-0">
+                        <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                `;
+                container.appendChild(aiDiv);
+            });
+        }
+
+        window.deleteCustomAI = async function(aiId) {
+            if (!currentUser) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'customAIs', aiId));
+                showToast("AI deleted from forge.");
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        function updateModelSelectorDropdown() {
+            const customGroup = document.getElementById('custom-models-group');
+            if (!customGroup) return;
+            customGroup.innerHTML = '';
+
+            if (customAIs.length === 0) {
+                const option = document.createElement('option');
+                option.disabled = true;
+                option.innerText = "No models available";
+                customGroup.appendChild(option);
+                return;
+            }
+
+            customAIs.forEach(ai => {
+                const option = document.createElement('option');
+                option.value = `forge-${ai.id}`;
+                option.innerText = `${ai.name} (Custom AI)`;
+                customGroup.appendChild(option);
+            });
+        }
+
+        window.copyMintedKey = function() {
+            const key = document.getElementById('minted-key-val').innerText;
+            const dummy = document.createElement("textarea");
+            document.body.appendChild(dummy);
+            dummy.value = key;
+            dummy.select();
+            document.execCommand("copy");
+            document.body.removeChild(dummy);
+            showToast("Copied private Key!");
+        };
+
+        // Navigation tab swapper
+        window.switchAppTab = function(tabName) {
+            const chatsTab = document.getElementById('tab-chats');
+            const forgeTab = document.getElementById('tab-forge');
+            const chatsContainer = document.getElementById('sidebar-chats-container');
+            const forgeContainer = document.getElementById('sidebar-forge-container');
+
+            const chatScreen = document.getElementById('chat-arena-screen');
+            const forgeScreen = document.getElementById('ai-forge-screen');
+
+            if (tabName === 'chats') {
+                chatsTab.className = "flex-1 py-3 text-xs font-bold tracking-wider uppercase border-b-2 border-indigo-500 text-white transition-all";
+                forgeTab.className = "flex-1 py-3 text-xs font-bold tracking-wider uppercase border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5";
+                chatsContainer.classList.remove('hidden');
+                forgeContainer.classList.add('hidden');
+                chatScreen.classList.remove('hidden');
+                forgeScreen.classList.add('hidden');
+            } else {
+                forgeTab.className = "flex-1 py-3 text-xs font-bold tracking-wider uppercase border-b-2 border-indigo-500 text-white transition-all flex items-center justify-center gap-1.5";
+                chatsTab.className = "flex-1 py-3 text-xs font-bold tracking-wider uppercase border-b-2 border-transparent text-slate-400 hover:text-white transition-all";
+                chatsContainer.classList.add('hidden');
+                forgeContainer.classList.remove('hidden');
+                chatScreen.classList.add('hidden');
+                forgeScreen.classList.remove('hidden');
+            }
+        };
+
+        window.openNewAIForge = function() {
+            document.getElementById('forge-success-panel').classList.add('hidden');
+            switchAppTab('forge');
+        };
+
+        // API Key Logic (Beta)
+        window.loadApiKey = async function() {
+            if (!currentUser) return;
+            const keyDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'api_key');
+            try {
+                const docSnap = await getDoc(keyDocRef);
+                if (docSnap.exists()) {
+                    displayApiKey(docSnap.data().key);
+                }
+            } catch (err) {
+                console.error("Error loading key:", err);
+            }
+        };
+
+        window.generateApiKey = async function() {
+            if (!currentUser) {
+                showToast("Signing you in...");
+                return;
+            }
+
+            const btn = document.getElementById('gen-key-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin"></i> Generating...';
+
+            const randomDigits = Math.floor(1000000000 + Math.random() * 9000000000);
+            const newKey = `XV-API-KEY-${randomDigits}`;
+
+            try {
+                const keyDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'api_key');
+                await setDoc(keyDocRef, {
+                    key: newKey,
+                    generatedAt: serverTimestamp()
+                });
+
+                displayApiKey(newKey);
+                showToast("New API Key generated successfully!");
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to generate key.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>Generate New API Key</span>';
+            }
+        };
+
+        function displayApiKey(key) {
+            const displayEl = document.getElementById('key-display');
+            if (displayEl) displayEl.classList.remove('hidden');
+            const placeholderEl = document.getElementById('key-placeholder');
+            if (placeholderEl) placeholderEl.classList.add('hidden');
+            
+            const valEl = document.getElementById('api-key-value');
+            if (valEl) valEl.innerText = key;
+
+            const sideKey = document.getElementById('sidebar-key-val');
+            if (sideKey) {
+                sideKey.innerText = key.substring(0, 15) + '...';
+                sideKey.className = "text-xs font-mono text-indigo-400";
+            }
+        }
+
+        window.copyKey = function() {
+            const key = document.getElementById('api-key-value').innerText;
+            const dummy = document.createElement("textarea");
+            document.body.appendChild(dummy);
+            dummy.value = key;
+            dummy.select();
+            document.execCommand("copy");
+            document.body.removeChild(dummy);
+            showToast("Copied to clipboard!");
+        };
+
+        // Rating Selection
         const ratingContainer = document.getElementById('rating-container');
         for(let i=1; i<=10; i++) {
             const btn = document.createElement('button');
             btn.className = 'rating-btn w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center font-bold hover:border-indigo-500 transition-all text-slate-200';
             btn.innerText = i;
-            btn.onclick = (e) => selectRating(e.target, i);
+            btn.onclick = () => {
+                document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedValue = i;
+            };
             ratingContainer.appendChild(btn);
         }
 
-        // Scroll Reveal Implementation
-        const observerOptions = {
-            threshold: 0.15,
-            rootMargin: '0px 0px -50px 0px'
-        };
+        // Firestore Listeners
+        function loadReviews() {
+            if (!currentUser) return;
+            const reviewsCol = collection(db, 'artifacts', appId, 'public', 'data', 'reviews');
+            
+            onSnapshot(reviewsCol, (snapshot) => {
+                const feed = document.getElementById('review-feed');
+                feed.innerHTML = '';
+                
+                const reviews = [];
+                snapshot.forEach(doc => {
+                    reviews.push({ id: doc.id, ...doc.data() });
+                });
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
+                reviews.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+
+                if (reviews.length === 0) {
+                    feed.innerHTML = '<div class="text-center py-10 text-slate-500">No reviews yet. Be the first!</div>';
+                    return;
                 }
+
+                reviews.forEach(review => {
+                    const reviewDiv = document.createElement('div');
+                    reviewDiv.className = "glass p-6 rounded-2xl border-white/5 animate-fade-in";
+                    reviewDiv.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="font-bold text-white">${review.name}</span>
+                            <span class="text-indigo-400 font-black px-2 py-1 bg-indigo-400/10 rounded-lg text-xs">${review.rating}/10</span>
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed">${review.text}</p>
+                    `;
+                    feed.appendChild(reviewDiv);
+                });
+            }, (error) => {
+                console.error("Firestore error:", error);
+                showToast("Connection issue with DeepTide Cloud.");
             });
-        }, observerOptions);
-
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-        // State Management
-        let selectedValue = null;
-
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.innerText = message;
-            toast.className = "show";
-            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
         }
 
-        function selectRating(btn, value) {
-            document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
-            btn.classList.add('selected');
-            selectedValue = value;
-        }
+        // Submit Review
+        window.submitReview = async function() {
+            if (!currentUser) {
+                showToast("Connecting to server...");
+                return;
+            }
 
-        function submitReview() {
             const nameEl = document.getElementById('rev-name');
             const textEl = document.getElementById('rev-text');
+            const btn = document.getElementById('post-btn');
+            const btnContent = document.getElementById('btn-content');
+            
             const name = nameEl.value.trim();
             const text = textEl.value.trim();
-            const feed = document.getElementById('review-feed');
 
             if (!selectedValue) {
                 showToast("Please select a rating!");
@@ -520,32 +1545,40 @@
                 return;
             }
 
-            // Create new review element
-            const reviewDiv = document.createElement('div');
-            reviewDiv.className = "glass p-6 rounded-2xl border-white/5 transform translate-x-4 opacity-0 transition-all duration-500";
-            reviewDiv.innerHTML = `
-                <div class="flex justify-between items-start mb-2">
-                    <span class="font-bold text-white">${name}</span>
-                    <span class="text-indigo-400 font-black px-2 py-1 bg-indigo-400/10 rounded-lg text-xs">${selectedValue}/10</span>
-                </div>
-                <p class="text-slate-400 text-sm leading-relaxed">${text}</p>
-            `;
+            try {
+                btn.disabled = true;
+                btnContent.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin"></i> Posting...';
 
-            // Insert at the top
-            feed.insertBefore(reviewDiv, feed.firstChild);
-            
-            // Trigger animation
-            setTimeout(() => {
-                reviewDiv.classList.remove('translate-x-4', 'opacity-0');
-            }, 50);
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'reviews'), {
+                    name: name,
+                    text: text,
+                    rating: selectedValue,
+                    userId: currentUser.uid,
+                    timestamp: serverTimestamp()
+                });
 
-            // Success feedback and Reset
-            showToast("Review posted! Thanks for the support.");
-            nameEl.value = '';
-            textEl.value = '';
-            document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
-            selectedValue = null;
-        }
+                showToast("Review saved to DeepTide Cloud!");
+                nameEl.value = '';
+                textEl.value = '';
+                document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+                selectedValue = null;
+            } catch (err) {
+                console.error(err);
+                showToast("Error saving review.");
+            } finally {
+                btn.disabled = false;
+                btnContent.innerHTML = 'Post Review <i class="fa-solid fa-paper-plane text-sm ml-2"></i>';
+            }
+        };
+
+        // Standard UI observers
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     </script>
 </body>
 </html>
